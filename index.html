@@ -1426,6 +1426,20 @@ abreInicio();
   const ult = lerSalvo().ultimo;
   if (ult && CURSOS[ult]) focaCurso(ult);   // foco na área do último currículo usado
 })();
+// plano pronto aberto por link (?plano=nome): grava no navegador e abre o currículo direto
+(function () {
+  const PLANOS = {"andre":{"curso":"mat-prof","s1par":1,"sem":{"FIS01181":1,"FIS01183":2,"ADM01131":6,"ECO02207":0,"ECO02273":3,"ECO02208":0,"MAT02252":6,"MAT01219":5,"MAT02263":7,"ECO02284":7,"ECO02090":6},"feitas":["ECO02207","ECO02208"]}};
+  const nome = new URLSearchParams(location.search).get("plano");
+  const p = nome && PLANOS[nome.toLowerCase()];
+  if (!p || !CURSOS[p.curso]) return;
+  const d = lerSalvo();
+  d.cursos[p.curso] = { sem: p.sem, feitas: p.feitas };
+  d.s1par = d.s1par || {}; d.s1par[p.curso] = p.s1par;
+  d.ultimo = p.curso;
+  gravar(d);
+  history.replaceState(null, "", location.pathname);   // recarregar a página mantém as mudanças feitas depois
+  escolhe(p.curso);
+})();
 </script>
 <!-- GoatCounter — contador de visualizações (oculto) -->
 <script data-goatcounter="https://fagundesmoreno.goatcounter.com/count"
