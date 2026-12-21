@@ -426,6 +426,7 @@
 <div id="semana" class="tela" hidden><div class="caixa">
   <div class="sm-topo"><h2 id="sem-tit">Semana de cada semestre</h2><button type="button" id="sem-fechar" class="primario">Fechar</button></div>
   <div class="hor-nota sm-nota">Horários do Portal da Matrícula: semestre /1 = 2027/1 (Física, Estatística e ADM: turmas do grupo em 2027/1; ECO: 2026/1), semestre /2 = 2026/2. ★ = turma com vaga para o grupo MATEMÁTICA - BACHARELADO (Horários e Vagas por Grupo de Matrícula). "Automática" = sem choque, só com turmas ★ (quando a cadeira tem alguma) e com as cadeiras juntas no menor número de turnos (manhã, tarde, noite); escolher uma turma fixa ela, e as outras cadeiras se ajustam. Ao lado de cada horário, os períodos em que a cadeira teve turma nele. Aula com borda vermelha = choque. As mudanças no quadro da outra janela aparecem aqui sozinhas.</div>
+  <div id="sem-aviso" class="hor-nota sm-nota" hidden>Plano compartilhado: dá para trocar as turmas e ver o resultado, mas nada fica salvo. Para montar o seu, abra <a href="./">o planejador</a>.</div>
   <div id="sem-corpo" class="export-view dark eh-tela"></div>
 </div></div>
 <header>
@@ -580,6 +581,8 @@ const HORARIOS = {"MAT01092":{"2024/1":[["B1",[[1,"10:30","12:10"],[3,"10:30","1
 const HOR_FALTA = {"MAT01092":["2024/2","2025/2","2026/2"],"MAT01123":["2024/2","2025/2","2026/2"],"MAT01097":["2024/2","2025/2","2026/2"],"MAT01075":["2024/1","2025/1","2026/1","2027/1"],"MAT01098":["2024/1","2025/1","2026/1","2027/1"],"MAT01057":["2025/2"],"MAT01358":["2025/2","2026/2"],"MAT01076":["2024/1","2025/1","2026/1","2027/1"],"MAT01156":["2024/1","2025/1","2026/1","2027/1"],"MAT01058":["2025/1","2026/1","2027/1"],"MAT01124":["2024/1","2025/1","2026/1","2027/1"],"MAT01012":["2024/1","2025/1","2026/1","2027/1"],"MAT01077":["2024/2","2025/2","2026/2"],"MAT01078":["2024/2","2025/2","2026/2"],"MAT01059":["2025/2","2026/2"],"MAT01028":["2024/1","2025/1","2026/1","2027/1"],"MAT02022":["2024/1","2025/1","2026/1"],"MAT01079":["2024/1","2025/1","2026/1","2027/1"],"MAT01027":["2024/2","2025/2"],"MAT01153":["2024/2","2025/2","2026/2"],"MAT02024":["2024/2","2025/2","2026/2"],"MAT01080":["2024/1","2025/1","2026/1","2027/1"],"MAT01302":["2024/1","2025/1","2026/1","2027/1"],"MAT02263":["2024/2","2025/2","2026/2"],"MAT02239":["2024/2","2025/2","2026/2"],"MAT01036":["2024/1","2025/1","2025/2","2026/1","2026/2","2027/1"],"ECO02090":["2025/1","2025/2","2026/1"],"MAT02018":["2024/2","2025/2","2026/2"],"FIS01065":["2025/1","2026/1"],"FIS01061":["2026/1"],"MAT02023":["2024/2","2025/2","2026/2"],"MAT02026":["2024/1","2025/1","2026/1"],"MAT02021":["2024/1","2025/1","2026/1"],"MAT02019":["2024/2","2025/2","2026/2"],"MAT01336":["2024/1","2024/2","2025/1","2025/2","2026/1","2026/2"],"MAT01326":["2024/1","2025/1","2026/1","2027/1"],"MAT02027":["2024/1","2025/1","2026/1"],"MAT02029":["2024/2","2025/2","2026/2"],"ADM01120":["2026/1"],"MAT02252":["2024/1","2025/1","2026/1"],"MAT01219":["2024/1","2025/2","2026/2"],"MAT01126":["2024/1","2025/1","2026/1","2027/1"],"MAT01050":["2024/2","2025/2","2026/2"],"MAT01125":["2024/2","2025/2","2026/2"],"ECO02284":["2025/2","2026/2"],"MAT01096":["2024/1","2025/1","2025/2","2026/1","2027/1"],"MAT02048":["2024/2","2025/1","2026/1"],"MAT01051":["2024/1","2025/1","2026/1","2026/2","2027/1"],"MAT01093":["2024/1","2025/1","2026/1","2027/1"],"MAT02046":["2024/1","2024/2","2025/2","2026/1"],"MAT01017":["2024/2","2025/1","2025/2","2026/1","2026/2","2027/1"],"ECO02289":["2025/1","2026/1"],"ECO02111":["2025/2"],"MAT01056":["2024/1","2024/2","2025/1","2026/1","2026/2","2027/1"],"MAT01203":["2024/1","2025/1","2025/2","2026/1","2027/1"],"MAT01088":["2024/2","2025/1","2025/2","2026/1","2026/2","2027/1"],"MAT02028":["2024/2","2025/2","2026/2"],"MAT01099":["2024/2","2025/2","2026/2"],"FIS01020":["2025/1","2026/1"]};
 const HOR_ULT = {"MAT01092":{"1":"2027/1","2":"2026/2"},"MAT01199":{"1":"2027/1","2":"2026/2"},"MAT01123":{"1":"2027/1","2":"2026/2"},"MAT01097":{"1":"2027/1","2":"2026/2"},"MAT01191":{"1":"2027/1","2":"2026/2"},"MAT01075":{"1":"2027/1","2":"2026/2"},"MAT01204":{"1":"2027/1","2":"2026/2"},"FIS01181":{"1":"2027/1","2":"2026/2"},"MAT01098":{"1":"2027/1","2":"2026/2"},"MAT01355":{"1":"2027/1","2":"2026/2"},"MAT01057":{"1":"2027/1","2":"2026/2"},"MAT01205":{"1":"2027/1","2":"2026/2"},"FIS01183":{"1":"2027/1","2":"2026/2"},"MAT01358":{"1":"2027/1","2":"2026/2"},"MAT01009":{"1":"2027/1","2":"2026/2"},"MAT01076":{"1":"2027/1","2":"2026/2"},"MAT01156":{"1":"2027/1","2":"2026/2"},"MAT01058":{"1":"2027/1","2":"2026/2"},"MAT01124":{"1":"2027/1","2":"2026/2"},"MAT01012":{"1":"2027/1","2":"2026/2"},"MAT01077":{"1":"2027/1","2":"2026/2"},"MAT01078":{"1":"2027/1","2":"2026/2"},"MAT01059":{"1":"2027/1","2":"2026/2"},"FIS01182":{"1":"2027/1","2":"2026/2"},"MAT01028":{"1":"2027/1","2":"2026/2"},"FIS01184":{"1":"2027/1","2":"2026/2"},"MAT02022":{"1":"2026/1","2":"2026/2"},"MAT01079":{"1":"2027/1","2":"2026/2"},"MAT01027":{"1":"2027/1","2":"2026/2"},"MAT01153":{"1":"2027/1","2":"2026/2"},"MAT02024":{"1":"2027/1","2":"2026/2"},"MAT01080":{"1":"2027/1","2":"2026/2"},"MAT01302":{"1":"2027/1","2":"2026/2"},"ADM01131":{"1":"2027/1","2":"2026/2"},"MAT02263":{"1":"2027/1","2":"2026/2"},"ECO02273":{"1":"2026/1","2":"2026/2"},"ECO02207":{"1":"2026/1","2":"2026/2"},"ECO02208":{"1":"2026/1","2":"2026/2"},"MAT02239":{"1":"2026/1","2":"2026/2"},"MAT01036":{"1":"2027/1","2":"2026/2"},"ECO02090":{"1":"2026/1","2":"2026/2"},"MAT02208":{"1":"2027/1","2":"2026/2"},"ECO02001":{"1":"2026/1","2":"2026/2"},"ECO02002":{"1":"2026/1","2":"2026/2"},"MAT02018":{"1":"2027/1","2":"2026/2"},"MAT02207":{"1":"2027/1","2":"2026/2"},"FIS01065":{"1":"2026/1","2":"2026/2"},"FIS01061":{"1":"2026/1","2":"2026/2"},"MAT01351":{"1":"2027/1","2":"2026/2"},"MAT02023":{"1":"2027/1","2":"2026/2"},"MAT02026":{"1":"2026/1","2":"2026/2"},"FIS01268":{"1":"2027/1","2":"2026/2"},"MAT02021":{"1":"2026/1","2":"2026/2"},"MAT02019":{"1":"2027/1","2":"2026/2"},"MAT01336":{"1":"2027/1","2":"2026/2"},"MAT01326":{"1":"2027/1","2":"2026/2"},"MAT01031":{"1":"2027/1","2":"2026/2"},"MAT02027":{"1":"2026/1","2":"2026/2"},"MAT02029":{"1":"2027/1","2":"2026/2"},"ADM01120":{"1":"2027/1","2":"2026/2"},"MAT02252":{"1":"2026/1","2":"2026/2"},"MAT01219":{"1":"2027/1","2":"2026/2"},"MAT01126":{"1":"2027/1","2":"2026/2"},"ADM01129":{"1":"2027/1","2":"2026/2"},"MAT01050":{"1":"2027/1","2":"2026/2"},"MAT01125":{"1":"2027/1","2":"2026/2"},"ECO02284":{"1":"2026/1","2":"2026/2"},"MAT01096":{"1":"2027/1","2":"2026/2"},"MAT02048":{"1":"2026/1","2":"2026/2"},"MAT01051":{"1":"2027/1","2":"2026/2"},"MAT01093":{"1":"2027/1","2":"2026/2"},"MAT02046":{"1":"2026/1","2":"2026/2"},"MAT01017":{"1":"2027/1","2":"2026/2"},"ECO02215":{"1":"2026/1","2":"2026/2"},"ECO02289":{"1":"2026/1","2":"2026/2"},"ECO02004":{"1":"2026/1","2":"2026/2"},"ECO02006":{"1":"2026/1","2":"2026/2"},"ECO02111":{"1":"2026/1","2":"2026/2"},"MAT01056":{"1":"2027/1","2":"2026/2"},"MAT01203":{"1":"2027/1","2":"2026/2"},"MAT01088":{"1":"2027/1","2":"2026/2"},"MAT02028":{"1":"2027/1","2":"2026/2"},"MAT01099":{"1":"2027/1","2":"2026/2"},"FIS01020":{"1":"2026/1","2":"2026/2"},"MAT01341":{"1":"2027/1","2":"2026/2"},"MAT01207":{"1":"2027/1","2":"2026/2"},"MAT01206":{"1":"2027/1","2":"2026/2"},"MAT01343":{"1":"2027/1","2":"2026/2"},"MAT01211":{"1":"2027/1","2":"2026/2"},"MAT01063":{"1":"2027/1","2":"2026/2"},"MAT01345":{"1":"2027/1","2":"2026/2"},"MAT01208":{"1":"2027/1","2":"2026/2"},"MAT01064":{"1":"2027/1","2":"2026/2"},"MAT01212":{"1":"2027/1","2":"2026/2"},"MAT01209":{"1":"2027/1","2":"2026/2"},"MAT01070":{"1":"2027/1","2":"2026/2"},"MAT01066":{"1":"2027/1","2":"2026/2"},"FIS01066":{"1":"2026/1","2":"2026/2"},"MAT01071":{"1":"2027/1","2":"2026/2"},"MAT01065":{"1":"2027/1","2":"2026/2"},"FIS01067":{"1":"2026/1","2":"2026/2"},"MAT01072":{"1":"2027/1","2":"2026/2"},"MAT01073":{"1":"2027/1","2":"2026/2"},"MAT01067":{"1":"2027/1","2":"2026/2"},"MAT01074":{"1":"2027/1","2":"2026/2"},"MAT02219":{"1":"2026/1","2":"2026/2"},"MAT01068":{"1":"2027/1","2":"2026/2"},"MAT01210":{"1":"2027/1","2":"2026/2"},"MAT01048":{"1":"2027/1","2":"2026/2"},"MAT01069":{"1":"2027/1","2":"2026/2"},"MAT02043":{"1":"2026/1","2":"2026/2"},"MAT01032":{"1":"2027/1","2":"2026/2"},"MAT01217":{"1":"2027/1","2":"2026/2"},"FIS01056":{"1":"2026/1","2":"2026/2"}};
 const HOR_PRIO = {"MAT01092":{"2024/1":["B1","C1"],"2025/1":["C1"],"2026/1":["C1"],"2027/1":["B1","C1"]},"MAT01199":{"2024/1":["C1","D1"],"2025/1":["D1"],"2025/2":["B"],"2026/1":["D1"],"2026/2":["B","E"],"2027/1":["D1"]},"MAT01123":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT01097":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT01191":{"2024/1":["C","E"],"2025/1":["C","E"],"2025/2":["B2","F1"],"2026/1":["C","E"],"2026/2":["B2","F1"],"2027/1":["A1","C","E"]},"MAT01075":{"2025/2":["U"],"2026/2":["U"]},"MAT01204":{"2024/1":["F2"],"2025/2":["B1"],"2026/1":["F1"],"2026/2":["B1"],"2027/1":["F1"]},"FIS01181":{"2024/1":["C3","E2","H3","I3","K3"],"2025/1":["D3","E2","G2","H3","I3","K3"],"2025/2":["C2","G2"],"2026/1":["B3","I1","P3"],"2026/2":["C2","G1","L3","P1"],"2027/1":["B3","E2","I2","M2","P1"]},"MAT01098":{"2025/2":["U"],"2026/2":["U"]},"MAT01355":{"2024/1":["B2","D2"],"2025/1":["B2","D2"],"2025/2":["B2"],"2026/1":["B2","D2"],"2026/2":["B2"],"2027/1":["B2","D2"]},"MAT01057":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2026/2":["U"],"2027/1":["U"]},"MAT01205":{"2024/1":["U"],"2025/1":["U"],"2025/2":["U"],"2026/1":["U"],"2026/2":["U"],"2027/1":["U"]},"FIS01183":{"2024/1":["AA","D","DD","EE"],"2025/1":["AA","D","DD"],"2025/2":["DD","FF"],"2026/1":["A","C","E"],"2026/2":["BB","DD","F","GG","H"],"2027/1":["C"]},"MAT01358":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT01009":{"2024/1":["U"],"2025/1":["U"],"2025/2":["U"],"2026/1":["U"],"2026/2":["U"],"2027/1":["U"]},"MAT01076":{"2025/2":["C"],"2026/2":["U"]},"MAT01156":{"2025/2":["U"],"2026/2":["U"]},"MAT01058":{"2024/1":["U"],"2025/2":["U"],"2026/2":["U"]},"MAT01124":{"2025/2":["U"],"2026/2":["U"]},"MAT01012":{"2025/2":["U"],"2026/2":["U"]},"MAT01077":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT01078":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT01059":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"FIS01182":{"2024/1":["A","DD","E","GG"],"2025/1":["A","DD"],"2025/2":["E","FF","HH"],"2026/1":["DD","I","LL","MM"],"2026/2":["F","FF","GG","H","N"],"2027/1":["A","I","LL","MM"]},"MAT01028":{"2025/2":["U"],"2026/2":["U"]},"FIS01184":{"2024/1":["AA","B","BB"],"2025/1":["AA","BB","DD"],"2025/2":["A","AA"],"2026/1":["AA","B","DD"],"2026/2":["A","AA","B","D"],"2027/1":["AA","DD"]},"MAT02022":{"2025/2":["U"],"2026/2":["U"]},"MAT01079":{"2025/2":["U"],"2026/2":["U"]},"MAT01027":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2026/2":["U"],"2027/1":["U"]},"MAT01153":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT02024":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT01080":{"2025/2":["U"],"2026/2":["U"]},"MAT01302":{"2025/2":["U"],"2026/2":["U"]},"ADM01131":{"2024/1":["A","B"],"2025/1":["A","B"],"2025/2":["A","B"],"2026/1":["A"],"2026/2":["A","B"],"2027/1":["U"]},"MAT02263":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"ECO02273":{"2024/1":["C"],"2025/1":["C"],"2025/2":["D","F"],"2026/2":["D","F"]},"ECO02207":{"2024/1":["E"],"2025/1":["A"],"2025/2":["A","E"],"2026/1":["A"],"2026/2":["A","D"]},"ECO02208":{"2025/1":["D"],"2025/2":["E","F"],"2026/1":["A","D"],"2026/2":["A","D","E","F"]},"MAT02239":{"2025/1":["U"]},"ECO02090":{"2026/2":["A"]},"MAT02208":{"2024/1":["A1"],"2025/1":["A1","F1"],"2025/2":["A1","F1"],"2026/1":["A1","F1"],"2026/2":["A1"],"2027/1":["A1","F1"]},"ECO02001":{"2024/1":["B"],"2025/1":["A","B"],"2025/2":["A","B"],"2026/1":["A","B"],"2026/2":["B"]},"ECO02002":{"2025/1":["A"],"2025/2":["A","B"],"2026/2":["B"]},"MAT02018":{"2025/1":["U"],"2027/1":["U"]},"MAT02207":{"2024/1":["A1"],"2025/1":["A1","E1"],"2025/2":["A1","E1"],"2026/1":["E1"],"2026/2":["A1","E1"],"2027/1":["A1","E1"]},"FIS01061":{"2025/1":["U"]},"MAT01351":{"2024/1":["U"],"2025/1":["U"],"2025/2":["U"],"2026/1":["U"],"2026/2":["U"],"2027/1":["U"]},"MAT02023":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT02026":{"2025/2":["U"],"2026/2":["U"]},"FIS01268":{"2024/1":["U"],"2025/1":["U"],"2025/2":["U"],"2026/1":["U"],"2026/2":["U"],"2027/1":["U"]},"MAT02021":{"2025/2":["U"],"2026/2":["U"]},"MAT02019":{"2027/1":["U"]},"MAT01336":{"2027/1":["U"]},"MAT01326":{"2025/2":["U"],"2026/2":["U"]},"MAT01031":{"2024/1":["Z8"],"2025/1":["Z8"],"2025/2":["Z8"],"2026/1":["Z8"],"2026/2":["Z8"],"2027/1":["Z8"]},"MAT02027":{"2025/2":["U"],"2026/2":["U"]},"MAT02029":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"ADM01120":{"2024/1":["U"],"2025/1":["U"],"2025/2":["U"],"2026/2":["U"],"2027/1":["U"]},"MAT02252":{"2025/2":["U"]},"MAT01219":{"2025/1":["A"],"2026/1":["U"],"2027/1":["U"]},"MAT01126":{"2025/2":["U"],"2026/2":["U"]},"ADM01129":{"2024/1":["A","B"],"2025/1":["A","C"],"2025/2":["A","B","C"],"2026/1":["A","B","C"],"2026/2":["A","C"],"2027/1":["A","B","C"]},"MAT01050":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT01125":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"ECO02284":{"2025/1":["A"],"2026/1":["A"]},"MAT01096":{"2026/2":["U"]},"MAT02048":{"2024/1":["U"],"2025/2":["U"]},"MAT01051":{"2025/2":["U"]},"MAT01093":{"2025/2":["U"],"2026/2":["U"]},"MAT02046":{"2025/1":["U"],"2026/2":["U"]},"MAT01017":{"2024/1":["U"]},"ECO02215":{"2025/1":["C"],"2025/2":["B"],"2026/2":["A","B","C"]},"ECO02004":{"2025/2":["B","C"],"2026/2":["A","B"]},"ECO02006":{"2025/2":["A","B"]},"ECO02111":{"2026/2":["A"]},"MAT01056":{"2025/2":["U"]},"MAT01203":{"2026/2":["U"]},"MAT01088":{"2024/1":["U"]},"MAT02028":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"MAT01099":{"2024/1":["U"],"2025/1":["U"],"2026/1":["U"],"2027/1":["U"]},"FIS01020":{"2025/2":["U"],"2026/2":["U"]},"MAT01032":{"2025/1":["U"]},"MAT01217":{"2024/1":["Z1"],"2025/1":["Z1"]}};
+// janela Semana: #semana-meu = plano da pessoa (botão Semana); #semana = plano compartilhado (PLANO_SEMANA), sem salvar nada
+const COMPARTILHADO = location.hash === "#semana", JANELA_SEMANA = COMPARTILHADO || location.hash === "#semana-meu";
 let S1PAR = 1;
 const temOferta = () => COURSES.some(c => c.oferta);
 const parDe = (sem) => ((S1PAR - 1 + sem - 1) % 2) + 1;
@@ -1011,7 +1014,7 @@ function gravar(dados) {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(dados)); } catch (e) { /* modo privado / sem espaço: segue sem salvar */ }
 }
 function salvaPlano() {
-  if (!CURSO) return;
+  if (!CURSO || COMPARTILHADO) return;
   const sem = {}, feitas = [];
   for (const c of state) {
     if (c.sem !== ORIG_SEM[c.code]) sem[c.code] = c.sem;
@@ -1175,6 +1178,7 @@ function escolheTurmas(L) {
 // turma que a pessoa escolheu em cada cadeira (tela Semana); salva por curso em lerSalvo().turmas[curso]
 let TURMA = {};
 function gravaTurmas() {
+  if (COMPARTILHADO) return;                            // plano compartilhado: mudanças ficam só nesta página
   const d = lerSalvo(); d.turmas = d.turmas || {};
   if (Object.keys(TURMA).length) d.turmas[CURSO.id] = TURMA; else delete d.turmas[CURSO.id];
   gravar(d);
@@ -1286,7 +1290,9 @@ function abreSemana() {
     corpo.innerHTML = '<div class="hor-nota">Este currículo não tem horários de turmas: abra um currículo de Matemática na outra janela.</div>';
     tela.hidden = false; return;
   }
-  document.getElementById("sem-tit").textContent = "Semana de cada semestre — " + CURSO.rotulo;
+  document.getElementById("sem-tit").textContent = COMPARTILHADO
+    ? (PLANOS_PRONTOS[PLANO_SEMANA].titulo || "Plano") + " — " + CURSO.rotulo
+    : "Semana de cada semestre — " + CURSO.rotulo;
   corpo.innerHTML = semestresComAula().map(s => {
     const M = montaSemana(s);
     const sel = M.L.map((x, i) => {
@@ -1537,14 +1543,13 @@ document.addEventListener("keydown", (e) => {
 // abre sempre na tela de escolha; o foco fica no último currículo usado (o plano dele volta ao escolher)
 document.getElementById("hor-fechar").addEventListener("click", fechaHorarios);
 document.getElementById("semana-btn").addEventListener("click", () => {
-  const w = window.open(location.href.split("#")[0].split("?")[0] + "#semana", "ufrgs-semana");
+  const w = window.open(location.href.split("#")[0].split("?")[0] + "#semana-meu", "ufrgs-semana");
   if (!w) { document.getElementById("semana").scrollTop = 0; abreSemana(); }   // janela bloqueada: abre aqui mesmo
   else w.focus();
 });
-const JANELA_SEMANA = location.hash === "#semana";
 document.getElementById("sem-fechar").addEventListener("click", () => { if (JANELA_SEMANA) window.close(); else fechaSemana(); });
 window.addEventListener("storage", (e) => {             // a outra janela mudou o plano ou a turma escolhida
-  if (e.key !== SAVE_KEY || !CURSO) return;
+  if (e.key !== SAVE_KEY || !CURSO || COMPARTILHADO) return;
   if (JANELA_SEMANA) { carregaCurso(lerSalvo().ultimo || CURSO.id); abreSemana(); document.title = "Semana — " + CURSO.rotulo; }
   else { TURMA = (lerSalvo().turmas || {})[CURSO.id] || {}; if (!document.getElementById("semana").hidden) abreSemana(); }
 });
@@ -1564,8 +1569,9 @@ abreInicio();
   if (ult && CURSOS[ult]) focaCurso(ult);   // foco na área do último currículo usado
 })();
 // plano pronto aberto por link (?plano=nome): grava no navegador e abre o currículo direto
+const PLANOS_PRONTOS = {"andre":{"curso":"mat-prof","s1par":1,"sem":{"FIS01181":1,"FIS01183":2,"ADM01131":6,"ECO02207":0,"ECO02273":3,"ECO02208":0,"MAT02252":6,"MAT01219":5,"MAT02263":7,"ECO02284":7,"ECO02090":6},"feitas":["ECO02207","ECO02208"],"titulo":"Plano de André Fagundes Moreno","turmas":{"FIS01181":"M2","ECO02273":"D","ADM01129":"C","MAT01219":"U"}}}, PLANO_SEMANA = "andre";
 (function () {
-  const PLANOS = {"andre":{"curso":"mat-prof","s1par":1,"sem":{"FIS01181":1,"FIS01183":2,"ADM01131":6,"ECO02207":0,"ECO02273":3,"ECO02208":0,"MAT02252":6,"MAT01219":5,"MAT02263":7,"ECO02284":7,"ECO02090":6},"feitas":["ECO02207","ECO02208"]}};
+  const PLANOS = PLANOS_PRONTOS;
   const nome = new URLSearchParams(location.search).get("plano");
   const p = nome && PLANOS[nome.toLowerCase()];
   if (!p || !CURSOS[p.curso]) return;
@@ -1573,18 +1579,33 @@ abreInicio();
   d.cursos[p.curso] = { sem: p.sem, feitas: p.feitas };
   d.s1par = d.s1par || {}; d.s1par[p.curso] = p.s1par;
   d.ultimo = p.curso;
+  d.turmas = d.turmas || {}; if (Object.keys(p.turmas).length) d.turmas[p.curso] = p.turmas; else delete d.turmas[p.curso];
   gravar(d);
-  history.replaceState(null, "", location.pathname);   // recarregar a página mantém as mudanças feitas depois
+  history.replaceState(null, "", location.pathname + location.hash);   // recarregar a página mantém as mudanças feitas depois
   escolhe(p.curso);
 })();
 // janela da tela Semana (#semana), aberta pelo botão Semana
 (function () {
-  if (location.hash !== "#semana") return;
-  const id = lerSalvo().ultimo;
-  if (CURSOS[id]) escolhe(id);
-  document.getElementById("sem-fechar").textContent = "Fechar janela";
+  if (!JANELA_SEMANA) return;
+  if (COMPARTILHADO) {         // #semana: plano compartilhado, montado só na memória (nada é gravado no navegador)
+    const p = PLANOS_PRONTOS[PLANO_SEMANA];
+    escolhe(p.curso);
+    state = JSON.parse(JSON.stringify(COURSES));
+    const by = byCode();
+    for (const [code, sem] of Object.entries(p.sem)) if (by[code]) by[code].sem = sem;
+    for (const code of p.feitas) if (by[code]) by[code].done = true;
+    S1PAR = p.s1par; document.getElementById("s1par").value = String(S1PAR);
+    TURMA = Object.assign({}, p.turmas);
+    render();
+    document.getElementById("sem-fechar").hidden = true;
+    document.getElementById("sem-aviso").hidden = false;
+  } else {
+    const id = lerSalvo().ultimo;
+    if (CURSOS[id]) escolhe(id);
+    document.getElementById("sem-fechar").textContent = "Fechar janela";
+  }
   abreSemana();
-  document.title = "Semana — " + (CURSO ? CURSO.rotulo : "Currículos UFRGS");
+  document.title = COMPARTILHADO ? (PLANOS_PRONTOS[PLANO_SEMANA].titulo || "Plano") + " — Semana" : "Semana — " + (CURSO ? CURSO.rotulo : "Currículos UFRGS");
 })();
 </script>
 <!-- GoatCounter — contador de visualizações (oculto) -->
