@@ -17,7 +17,7 @@
   :root {
     color-scheme: light;
     --bg: #fff; --card: #fff; --side: #f5f6f8; --fg: #1d1d1f; --mut: #6b7079; --ap: #b4b8bf; --bd: #e7e9ed; --hov: #eef0f3; --sel: #d9e5fb;
-    --qd: #f7f8fa; --mat: #e9ebf0; --mat-h: #dcdfe6; --mat-m: #565b64; --mat-c: #b3123a; --vds:#2efa71;--vdf:#96fdb8;--vdh:#87e4a6;--vdl:#1d1d1f;--vdm:#354a3e;--vdt:#227e40;--vdb:#29984d;--vdc:#a50f35; --vms:#fa2e52;--vmf:#ff9fb0;--vmh:#e68f9e;--vml:#1d1d1f;--vmm:#4a373c;--vmt:#c73a53;--vmb:#f04664;--vmc:#8a0a2a;
+    --qd: #fafbfc; --mat: #f1f2f5; --mat-m: #565b64; --mat-c: #b3123a; --vds:#2efa71;--vdf:#96fdb8;--vdh:#87e4a6;--vdl:#1d1d1f;--vdm:#354a3e;--vdt:#227e40;--vdb:#29984d;--vdc:#a50f35; --vms:#fa2e52;--vmf:#ff9fb0;--vmh:#e68f9e;--vml:#1d1d1f;--vmm:#4a373c;--vmt:#c73a53;--vmb:#f04664;--vmc:#8a0a2a;
     --a: #1a6fe0; --pri: #1a6fe0; --bad: #d23355;
     --bad-bg: rgba(210, 51, 85, 0.09);
     --veu: rgba(20, 22, 28, 0.22);
@@ -27,7 +27,7 @@
   :root[data-tema="dark"] {
     color-scheme: dark;
     --bg: #1e1f23; --card: #292a30; --side: #25262b; --fg: #ecedef; --mut: #9a9fa8; --ap: #666b74; --bd: #35363d; --hov: #303138; --sel: #29406a;
-    --qd: #25262b; --mat: #313239; --mat-h: #3a3c43; --mat-m: #a3a8b1; --mat-c: #ff9dab; --vds:#70eb99;--vdf:#70eb99;--vdh:#65d48a;--vdl:#1d1d1f;--vdm:#2e4637;--vdt:#70eb99;--vdb:#45925f;--vdc:#a50f35; --vms:#ec5f5f;--vmf:#ec5f5f;--vmh:#d45656;--vml:#1d1d1f;--vmm:#211e20;--vmt:#ec5f5f;--vmb:#923b3b;--vmc:#1d1d1f;
+    --qd: #222328; --mat: #2b2c32; --mat-m: #a3a8b1; --mat-c: #ff9dab; --vds:#70eb99;--vdf:#70eb99;--vdh:#65d48a;--vdl:#1d1d1f;--vdm:#2e4637;--vdt:#70eb99;--vdb:#45925f;--vdc:#a50f35; --vms:#ec5f5f;--vmf:#ec5f5f;--vmh:#d45656;--vml:#1d1d1f;--vmm:#211e20;--vmt:#ec5f5f;--vmb:#923b3b;--vmc:#1d1d1f;
     --a: #5aa2ff; --pri: #2f74e0; --bad: #ff7b8a;
     --bad-bg: rgba(255, 123, 138, 0.13);
     --veu: rgba(0, 0, 0, 0.45);
@@ -95,7 +95,9 @@
   .pill { white-space: nowrap; }
   .pill:has(+ .pill)::after { content: " ·"; color: var(--mut); font-weight: 400; }   /* no fim, para a linha de baixo não começar com ponto */
   .board .pill.minc:not(.ok), .board .pill.of:not(.ok), .pill.choque { color: var(--av); font-weight: 600; }
-  .card:hover, .card.plano-open { background: var(--mat-h); z-index: 6; }
+  /* no mouse o fundo não escurece (pedido dele): só o contorno na cor da frente */
+  .card:hover, .card.plano-open { z-index: 6; }
+  .card:hover:not(.broken), .card.plano-open:not(.broken) { outline: 1.5px solid var(--ts); }
   .card:active { cursor: grabbing; }
   .card.dragging { opacity: 0.35; }
   .card.broken { box-shadow: 0 0 0 1.5px var(--av); }
@@ -157,7 +159,7 @@
   .credit b { font-weight: 600; color: var(--fg); }
 
   /* ---- arrastar por toque ---- */
-  .card.touch-ghost { position: fixed; z-index: 999; pointer-events: none; opacity: 1; margin: 0; background: var(--mat-h); box-shadow: var(--som); transform: translate(-50%, -50%); }
+  .card.touch-ghost { position: fixed; z-index: 999; pointer-events: none; opacity: 1; margin: 0; background: var(--mat); box-shadow: var(--som); transform: translate(-50%, -50%); }
   body.touch-dragging { touch-action: none; overflow: hidden; }
 
   /* ---- celular: lista por semestre ---- */
