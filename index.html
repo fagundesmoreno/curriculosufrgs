@@ -175,13 +175,16 @@
   #mat-corpo .mat-meta { margin-top: 4px; color: var(--mut); }
   #mat-corpo .mat-problema { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: var(--bad-bg); color: var(--bad); }
   #mat-corpo h3 { margin: 24px 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; }
-  .mat-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .mat-acoes > * { display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 8px; background: var(--hov); color: var(--a); font-weight: 500; }
-  .mat-acoes > :hover, .chip:not(.nao, .atual):hover { background: var(--sel); }
-  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+  .mat-acoes { margin-top: 20px; padding: 4px 0; border: solid var(--bd); border-width: 1px 0; }
+  .mat-acoes > * { display: flex; align-items: center; gap: 8px; width: calc(100% + 16px); min-height: 40px; margin: 0 -8px; padding: 4px 8px; border-radius: 8px; line-height: 20px; color: var(--a); font-weight: 500; }
+  .mat-acoes > :hover { background: var(--hov); text-decoration: none; } .chip:not(.nao, .atual):hover { background: var(--sel); }
+  .mat-acoes .onde { margin-left: auto; color: var(--mut); font-weight: 400; text-align: right; }
+  .mat-acoes > :not(.done-btn)::after { content: ""; flex: none; width: 7px; height: 7px; margin-right: 2px; border: solid var(--ap); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+  #mat-corpo .mat-feita { margin-top: 16px; }
+  #mat-corpo .mat-onde { margin-top: 20px; font-size: 16px; line-height: 24px; font-weight: 600; } #mat-corpo .mat-onde + h3 { margin-top: 12px; font-weight: 400; color: var(--mut); }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
   .chip { height: 44px; border-radius: 8px; text-align: center; font-size: 15px; font-weight: 500; background: var(--hov); color: var(--fg); }
-  .chip small { margin-left: 3px; font-size: 12px; font-weight: 400; color: var(--mut); }
-  .chip.nao { background: none; color: var(--mut); opacity: .55; cursor: default; } .chip.atual { background: var(--pri); color: #fff; cursor: default; } .chip.atual small { color: inherit; }
+  .chip.nao { background: none; color: var(--mut); opacity: .55; cursor: default; } .chip.atual { background: var(--pri); color: #fff; cursor: default; }
   #mat-corpo #mat-diz { margin-top: 8px; color: var(--bad); } #mat-diz:empty { display: none; }
   .mat-tirar { min-height: 36px; margin-top: 4px; color: var(--a); font-weight: 500; }
   .mat-listas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
@@ -238,7 +241,7 @@
     .legend dl { grid-template-columns: minmax(0, 1fr); }
     #materia { padding: 16px 12px; } #materia .caixa { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding-top: 16px; }
     .mat-topo { padding: 0 8px 0 16px; } #mat-corpo { padding: 0 16px 16px; } .mat-listas { grid-template-columns: 1fr; }
-    .chips { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+    .chips { grid-template-columns: repeat(3, 1fr); gap: 6px; } .chip { font-size: 14px; }
     .mat-acoes > *, .mat-linha, .mat-tirar { min-height: 44px; }
   }
   /* celular em pé ou deitado, e tablet: o cabeçalho rola com a página, nada fica preso no topo (pedido dele, 2027-01-01) */
@@ -577,7 +580,7 @@
   </div>
   <div class="actions">
     <button id="trocar" type="button">Trocar<span class="medio"> currículo</span></button>
-    <button id="semana-btn" type="button" hidden title="Quadro da semana de cada semestre, com a turma de cada cadeira"><span class="largo">Ver histórico de horários</span><span class="curto">Histórico</span></button>
+    <button id="semana-btn" type="button" hidden title="Quadro da semana de cada semestre, com a turma de cada cadeira"><span class="largo">Grade horária</span><span class="curto">Grade</span></button>
     <button id="save-btn" type="button">Salvar<span class="largo"> plano</span></button>
     <button id="reset">Resetar</button>
     <button type="button" class="tema-btn"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.500v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
@@ -1043,7 +1046,7 @@ function applyMove(code, targetSem, cellEl) {
   const moved = cascade(code, targetSem);
   if (moved === false) {
     if (cellEl) flashBad(cellEl);
-    aviso(`${nomeCurto(course)} não pode ir para o ${siglaSem(targetSem)}: ${motivo(code, targetSem)}.`);
+    aviso(`${nomeCurto(course)} não pode ir para o ${nomeSem(targetSem)}: ${motivo(code, targetSem)}.`);
     return false;
   }
   render();
@@ -1614,12 +1617,12 @@ function abreSemana() {
   tela.classList.toggle("grupo-mat", !!(CURSO && CURSO.grupo));
   for (const e of tela.querySelectorAll(".g-nome")) e.textContent = (CURSO && CURSO.grupoNome) || "";
   if (!temHorario()) {
-    corpo.innerHTML = '<div class="hor-nota">Este currículo não tem horários de turmas: abra na outra janela um currículo com o botão "Ver histórico de horários".</div>';
+    corpo.innerHTML = '<div class="hor-nota">Este currículo não tem horários de turmas: abra na outra janela um currículo com o botão "Grade horária".</div>';
     tela.hidden = false; return;
   }
   document.getElementById("sem-tit").textContent = COMPARTILHADO
     ? (PLANOS_PRONTOS[PLANO_SEMANA].titulo || "Plano") + ": " + nomeCurso()
-    : "Semana de cada semestre: " + nomeCurso();
+    : "Grade horária de cada semestre: " + nomeCurso();
   corpo.innerHTML = semestresComAula().map(s => {
     const M = montaSemana(s);
     const sel = M.L.map((x, i) => {
@@ -1723,7 +1726,8 @@ function buildExportView(theme) {
 
 
 // ===== Janela da matéria: abre ao clicar ou tocar =====
-const siglaSem = (n) => (typeof letra === "function" ? letra() : "S") + n;
+const nomePer = () => typeof periodo === "function" ? periodo() : "semestre";      // na pós pode ser trimestre
+const nomeSem = (n) => `${n}º ${nomePer()}`;
 const nomeCurto = (c) => c.name.replace(/\s*—\s*EAD\s*$/, "");
 
 // o que impede a matéria de estar no semestre ("" se nada). Mesmas travas de cascade().
@@ -1733,7 +1737,7 @@ function trava(c, sem) {
     const g = preGroups(c).map(x => x.filter(p => map[p])).find(x => x.length && !x.some(p => map[p].done || (map[p].sem > 0 && map[p].sem < sem)));
     return `${g.map(p => nomeCurto(map[p])).join(" ou ")} precisa vir antes`;
   }
-  if (!ofertaOk(c, sem)) return `só é oferecida em semestre /${c.oferta}`;
+  if (!ofertaOk(c, sem)) return `só é oferecida em ${nomePer()} /${c.oferta}, e o ${sem}º é /${parDe(sem)}`;
   if (c.minCred && !c.ouCred && cumCredBefore(sem) < c.minCred) return `exige ${c.minCred} créditos obrigatórios antes`;
   return "";
 }
@@ -1767,7 +1771,7 @@ function abreMateria(code) {
   const c = state.find(x => x.code === code), map = byCode();
   if (!c) return;
   matAberta = code;
-  const onde = (x) => x.done ? "já cursada" : x.sem > 0 ? siglaSem(x.sem) : "fora do quadro";
+  const onde = (x) => x.done ? "já cursada" : x.sem > 0 ? nomeSem(x.sem) : "fora do quadro";
   const linha = (x, falta) => `<button type="button" class="mat-linha${falta ? " falta" : ""}" data-code="${x.code}"><span>${nomeCurto(x)}</span><span class="onde">${onde(x)}</span></button>`;
   const antes = preGroups(c).map(g => g.filter(p => map[p])).filter(g => g.length).map(g => {
     const falta = c.sem > 0 && !g.some(p => map[p].done || (map[p].sem > 0 && map[p].sem < c.sem));
@@ -1786,25 +1790,42 @@ function abreMateria(code) {
   const n = Math.max(...[...document.querySelectorAll("#board .cell")].map(e => +e.dataset.sem)), chips = [];
   for (let k = 1; k <= n; k++) {
     const aqui = k === c.sem, nao = !aqui && motivo(code, k);
-    chips.push(`<button type="button" class="chip${aqui ? " atual" : nao ? " nao" : ""}" data-sem="${k}"${aqui ? ' aria-current="true"' : nao ? ' aria-disabled="true"' : ""}>${siglaSem(k)}${temOferta() ? `<small>/${parDe(k)}</small>` : ""}</button>`);
+    chips.push(`<button type="button" class="chip${aqui ? " atual" : nao ? " nao" : ""}" data-sem="${k}"${aqui ? ' aria-current="true"' : nao ? ' aria-disabled="true"' : ""}>${nomeSem(k)}</button>`);
   }
   document.getElementById("mat-tit").textContent = nomeCurto(c);
   const corpo = document.getElementById("mat-corpo");
   corpo.innerHTML = `
     <p class="mat-meta">${[frente && frente.name, ...meta].filter(Boolean).join(" · ")}</p>
     ${problema.map(p => `<p class="mat-problema">${p[0].toUpperCase() + p.slice(1)}</p>`).join("")}
-    <div class="mat-acoes"></div>
-    ${c.done ? '<p class="mat-nada">Está oculta: fora do quadro e contada como já cursada.</p>' : `
-    <h3>${c.sem > 0 ? `Está no ${siglaSem(c.sem)}. Mover para` : "Está fora do quadro. Colocar no"}</h3>
+    ${c.done ? '<p class="mat-nada mat-feita">Marcada como já cursada: fica fora do quadro e conta nos créditos.</p>' : `
+    <p class="mat-onde">${c.sem > 0 ? `Está no ${nomeSem(c.sem)}` : "Está fora do quadro"}</p>
+    <h3>${c.sem > 0 ? "Mover para" : "Colocar no"}</h3>
     <div class="chips">${chips.join("")}</div>
     <p id="mat-diz" role="status"></p>
     ${c.sem > 0 ? '<button type="button" class="mat-tirar" data-sem="0">Tirar do quadro</button>' : ""}`}
+    <div class="mat-acoes"></div>
     <div class="mat-listas">
       <section><h3>Precisa vir antes</h3>${antes.join("") || '<p class="mat-nada">Nenhum pré-requisito</p>'}</section>
       <section><h3>Dependem dela</h3>${diretas.map(x => linha(x)).join("") || '<p class="mat-nada">Nenhuma matéria</p>'}
         ${longe.length ? `<details><summary>E mais ${longe.length} adiante na cadeia</summary>${longe.map(x => linha(x)).join("")}</details>` : ""}</section>
     </div>`;
-  corpo.querySelector(".mat-acoes").append(...card.querySelectorAll(".acoes > a, .acoes > button"));
+  const acoes = corpo.querySelector(".mat-acoes");
+  acoes.append(...card.querySelectorAll(".acoes > a, .acoes > button"));
+  const extenso = (sel, nome, valor) => {            // na janela há espaço: nomes por extenso
+    const b = acoes.querySelector(sel);
+    if (b) b.replaceChildren(Object.assign(document.createElement("span"), { textContent: nome }), Object.assign(document.createElement("span"), { className: "onde", textContent: valor || "" }));
+    return b;
+  };
+  extenso(".plano-link", "Plano de ensino");
+  const hor = extenso(".hor-btn", "Turmas e horários desta matéria");
+  const rep = acoes.querySelector(".rep-btn:not(.sum-btn)");
+  if (rep) extenso(".rep-btn:not(.sum-btn)", "Taxa de reprovação", rep.textContent.replace(/^Reprovação\s*/, ""));
+  const feita = extenso(".done-btn", c.done ? "Desmarcar como já cursada" : "Marcar como já cursada");
+  if (temHorario()) {                                // a mesma janela do botão do cabeçalho, com todas as matérias
+    const g = Object.assign(document.createElement("button"), { type: "button", className: "grade-btn" });
+    (hor || rep || feita).after(g);
+    extenso(".grade-btn", "Grade horária de todas as matérias");
+  }
   document.getElementById("materia").hidden = false;
   document.getElementById("mat-tit").focus({ preventScroll: true });
   corpo.scrollTop = 0;
@@ -1834,12 +1855,13 @@ document.getElementById("materia").addEventListener("click", (e) => {
   else if (b.matches(".sum-btn")) abreSumula(code);
   else if (b.matches(".rep-btn")) abreReprova(code);
   else if (b.matches(".hor-btn")) abreHorarios(code);
-  else if (b.matches(".done-btn")) mudaMateria(() => toggleDone(code), nomeCurto(c) + (c.done ? " voltou para as eletivas fora do quadro" : " foi ocultada e conta como já cursada"));
+  else if (b.matches(".grade-btn")) document.getElementById("semana-btn").click();
+  else if (b.matches(".done-btn")) mudaMateria(() => toggleDone(code), nomeCurto(c) + (c.done ? " não conta mais como já cursada" : " foi marcada como já cursada"));
   else if (b.dataset.sem) {
     const sem = +b.dataset.sem, m = motivo(code, sem);
     if (sem === c.sem) return;
     if (m) {
-      document.getElementById("mat-diz").textContent = (sem ? `Não dá para mover para o ${siglaSem(sem)}: ` : "Não dá para tirar: ") + m + ".";
+      document.getElementById("mat-diz").textContent = (sem ? `Não dá para mover para o ${nomeSem(sem)}: ` : "Não dá para tirar: ") + m + ".";
       return;
     }
     mudaMateria(() => {
@@ -1847,7 +1869,7 @@ document.getElementById("materia").addEventListener("click", (e) => {
       cascade(code, 0);
       folderOpen[poolKeyOf(c)] = true;
       render();
-    }, nomeCurto(c) + (sem ? ` foi para o ${siglaSem(sem)}` : " saiu do quadro"));
+    }, nomeCurto(c) + (sem ? ` foi para o ${nomeSem(sem)}` : " saiu do quadro"));
   }
 });
 window.addEventListener("keydown", (e) => {          // antes dos outros Esc; com Horários ou Reprovação por cima, fecha só a de cima
@@ -2213,7 +2235,7 @@ document.getElementById("semana-btn").addEventListener("click", () => {
 document.getElementById("sem-fechar").addEventListener("click", () => { if (JANELA_SEMANA) window.close(); else fechaSemana(); });
 window.addEventListener("storage", (e) => {             // a outra janela mudou o plano ou a turma escolhida
   if (e.key !== SAVE_KEY || !CURSO || COMPARTILHADO) return;
-  if (JANELA_SEMANA) { carregaCurso(lerSalvo().ultimo || CURSO.id); abreSemana(); document.title = "Semana — " + CURSO.rotulo; }
+  if (JANELA_SEMANA) { carregaCurso(lerSalvo().ultimo || CURSO.id); abreSemana(); document.title = "Grade horária: " + nomeCurso(); }
   else { TURMA = (lerSalvo().turmas || {})[CURSO.id] || {}; if (!document.getElementById("semana").hidden) abreSemana(); }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.getElementById("semana").hidden) fechaSemana(); });

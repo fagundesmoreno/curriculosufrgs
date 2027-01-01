@@ -56,7 +56,7 @@ Em 158 currículos o planejador conhece os horários das turmas, lidos do Portal
 
 ## Semana
 
-O botão **Ver histórico de horários** abre, numa janela, o quadro da semana de cada semestre do plano.
+O botão **Grade horária** abre, numa janela, o quadro da semana de cada semestre do plano.
 
 ![Semana do S1](img/06-semana.jpg)
 
