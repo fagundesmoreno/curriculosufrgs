@@ -353,8 +353,11 @@
   #inicio .linha-curso button[data-id] { display: block; width: calc(100% + 24px); margin: 0 -12px; padding: 8px 52px 8px 12px; border-radius: 8px; font-size: 16px; line-height: 24px; text-align: left; }
   #inicio .linha-curso button[data-id]:hover, #inicio .linha-curso button[data-id]:focus-visible { background: var(--hov); outline: none; }
   #inicio .bloco .linha-curso button[data-id] { padding-left: 28px; }
-  .linha-curso small { margin-left: 12px; font-size: 13px; color: var(--mut); }
-  #inicio .linha-curso .estrela { position: absolute; top: 0; right: -8px; display: grid; place-items: center; width: 40px; height: 100%; margin: 0; padding: 0; border-radius: 8px; color: var(--mut); background: none; }
+  .abre-op { display: flex; align-items: center; gap: 8px; width: fit-content; margin-bottom: 8px; padding: 2px 0 6px; font-size: 14px; line-height: 20px; color: var(--mut); cursor: pointer; }
+  .abre-op:hover, .abre-op:has(:checked) { color: var(--fg); }
+  .abre-op input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--a); cursor: pointer; }
+  #inicio .bloco .abre-op { padding-left: 16px; }
+  #inicio .linha-curso .estrela { position: absolute; top: 0; right: -8px; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 8px; color: var(--mut); background: none; }
   .estrela svg, #meu-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
   #inicio .linha-curso .estrela:hover, #inicio .estrela[aria-pressed="true"], #meu-btn.sim svg { color: var(--a); }
   .estrela[aria-pressed="true"] svg, #meu-btn.sim svg { fill: currentColor; }
@@ -375,7 +378,7 @@
     header h1 { flex-basis: calc(100% - 128px); }
     header { position: relative; }                       /* o menu se prende à margem da tela, não ao botão */
     .meu { order: 1; position: static; margin: 0 -8px; } #meu-btn { height: 36px; } #meu-menu { top: auto; left: auto; right: var(--margem); margin-top: 4px; }
-    .abas-inicio button, #fav-add { height: 40px; }
+    .abas-inicio button, #fav-add { height: 40px; } #inicio .linha-curso .estrela { height: 44px; } .abre-op { min-height: 36px; }
     #inicio .linha-curso button[data-id] { padding-top: 10px; padding-bottom: 10px; }
   }
 </style>
@@ -1645,15 +1648,37 @@ function pintaEstrela(b) {
 function estrela(id, depois) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "estrela"; b.dataset.fav = id; b.innerHTML = ESTRELA;
-  b.addEventListener("click", () => { trocaFav(id); pintaEstrela(b); if (depois) depois(); });
+  b.addEventListener("click", () => {
+    trocaFav(id);
+    const d = lerFav();                  // saiu dos favoritos pela tela inicial: a opção some junto, então deixa de abrir nele
+    if (!d.fav.includes(id) && d.abre === id) { d.abre = null; gravaFav(d); }
+    pintaEstrela(b); pintaMeu(); if (depois) depois(); else pintaAbre(b.closest("#inicio-lista"));
+  });
   pintaEstrela(b);
   return b;
+}
+function pintaAbre(raiz) {               // "Sempre abrir neste curso" embaixo de cada favorito; só um curso por vez
+  const { fav, abre } = lerFav();
+  raiz.querySelectorAll(".linha-curso").forEach(l => {
+    const id = l.querySelector("button[data-id]").dataset.id;
+    let o = l.querySelector(".abre-op");
+    if (!fav.includes(id) && abre !== id) { if (o) o.remove(); return; }
+    if (!o) {
+      o = document.createElement("label"); o.className = "abre-op";
+      const c = document.createElement("input"); c.type = "checkbox";
+      c.setAttribute("aria-label", "Sempre abrir neste curso: " + nomeInteiro(id));
+      c.addEventListener("change", () => { const d = lerFav(); d.abre = c.checked ? id : null; gravaFav(d); pintaAbre(raiz); pintaMeu(); });
+      o.append(c, "Sempre abrir neste curso"); l.append(o);
+    }
+    o.querySelector("input").checked = abre === id;
+  });
 }
 function poeEstrelas(raiz) {            // põe cada curso da lista numa linha com a estrela à direita
   raiz.querySelectorAll("button[data-id]").forEach(b => {
     const l = document.createElement("div"); l.className = "linha-curso";
     b.replaceWith(l); l.append(b, estrela(b.dataset.id));
   });
+  pintaAbre(raiz);
 }
 function poeAba(aba) {
   document.getElementById("inicio-fav").hidden = aba !== "fav";
@@ -1661,15 +1686,15 @@ function poeAba(aba) {
   document.querySelectorAll(".abas-inicio button").forEach(b => b.setAttribute("aria-pressed", b.dataset.aba === aba));
 }
 function pintaFav() {
-  const { fav, abre } = lerFav(), lista = document.getElementById("fav-lista"), add = document.getElementById("fav-add");
+  const { fav } = lerFav(), lista = document.getElementById("fav-lista"), add = document.getElementById("fav-add");
   lista.replaceChildren(...fav.map(id => {
     const l = document.createElement("div"), b = document.createElement("button");
     l.className = "linha-curso"; b.type = "button"; b.dataset.id = id; b.textContent = nomeInteiro(id);
-    if (id === abre) { const s = document.createElement("small"); s.textContent = "abre sempre"; b.append(s); }
     b.addEventListener("click", () => escolhe(id));
     l.append(b, estrela(id, () => { pintaFav(); add.focus(); }));
     return l;
   }));
+  pintaAbre(lista);
   document.getElementById("fav-vazio").hidden = fav.length > 0;
   add.replaceChildren(new Option("Adicionar curso", ""), ...AREAS.map(([nome, ids]) => {
     const g = document.createElement("optgroup"); g.label = nome;
@@ -1717,7 +1742,7 @@ document.querySelectorAll(".abas-inicio button").forEach(b => b.addEventListener
 }));
 window.addEventListener("storage", (e) => {              // mudou em outra aba do navegador
   if (e.key !== FAV_KEY) return;
-  pintaMeu(); document.querySelectorAll("#inicio-lista .estrela").forEach(pintaEstrela);
+  pintaMeu(); document.querySelectorAll("#inicio-lista .estrela").forEach(pintaEstrela); pintaAbre(elLista);
   if (!document.getElementById("inicio-fav").hidden) pintaFav();
 });
 const elAreas = document.getElementById("inicio-areas"), elLista = document.getElementById("inicio-lista");
