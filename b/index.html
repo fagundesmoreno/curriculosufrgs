@@ -504,6 +504,15 @@
   .prof-det tfoot td:nth-child(2) { font-weight: 400; }
   .prof-fora { margin: 16px 0 0; font-size: 13px; line-height: 20px; color: var(--mut); }
   .prof-fora b { font-weight: 500; color: var(--fg); }
+  #rep-corpo th small, #rep-corpo details { display: block; max-width: 30ch; font-size: 13px; font-weight: 400; line-height: 18px; color: var(--mut); }
+  #rep-corpo summary { width: fit-content; cursor: pointer; }
+  #rep-corpo summary:hover { color: var(--fg); }
+  #rep-corpo tbody th, #rep-corpo tbody td { vertical-align: top; }
+  #rep-corpo h3 { margin: 24px 0 4px; font-size: 14px; line-height: 20px; font-weight: 600; }
+  #rep-corpo h3:first-child { margin-top: 0; }
+  #rep-corpo tbody th { width: 99%; }
+  #rep-corpo thead th { white-space: nowrap; }
+  #rep-corpo .toda th, #rep-corpo .toda td { padding-top: 8px; font-weight: 600; box-shadow: inset 0 1px var(--bd); }
   @media (max-width: 640px) {
     header:has(#prof-btn:not([hidden])) { column-gap: 11px; } header:has(#prof-btn:not([hidden])) .medio { display: none; }   /* S1 continua na mesma linha */
     #profs { padding: 12px 8px; }
@@ -946,17 +955,26 @@ const somaReprova = (P) => P.reduce(([a, b], [, [x, y]]) => [a + x, b + y], [0, 
 const rotuloReprova = (c) => partesReprova(c).filter((x, i) => !i || x.ead)
   .map(x => (x.ead === isEad(c) ? "" : x.ead ? "EAD " : "presencial ") + pct(...somaReprova(x.P), 0)).join(" · ");
 function abreReprova(code, aba = 0) {
-  const c = state.find(x => x.code === code), partes = partesReprova(c), v = partes[aba];
+  const c = state.find(x => x.code === code), partes = partesReprova(c), v = partes[aba === "prof" ? 0 : aba];
   const nome = (x) => x.ead ? "EAD" : "Presencial", duas = partes.length > 1;
-  const linha = (per, x, y) => `<tr><th scope="row">${per}</th><td>${x}/${y}</td><td>${pct(x, y, 1)}</td></tr>`;
+  const quem = PROF_GRAU[CURSO.rep] ? profQuem(v.code) : {};
+  const linha = (per, x, y) => `<tr><th scope="row">${per}${quem[per] || ""}</th><td>${x}/${y}</td><td>${pct(x, y, 1)}</td></tr>`;
   document.getElementById("rep-tit").textContent = "Reprovação em " + c.name.replace(/\s*—\s*EAD\s*$/, "") + (!duas && v.ead ? " EAD" : "");
   const abas = document.getElementById("rep-abas");
   abas.hidden = !duas;
   abas.innerHTML = duas ? partes.map((x, i) => `<button type="button" aria-pressed="${i === aba}">${nome(x)} ${pct(...somaReprova(x.P), 0)}</button>`).join("") : "";
-  [...abas.children].forEach((b, i) => { b.onclick = () => { abreReprova(code, i); abas.children[i].focus({ preventScroll: true }); }; });
-  document.getElementById("rep-corpo").innerHTML = `<table><thead><tr><th scope="col">${CURSO.tri ? "Trimestre" : "Semestre"}</th><th scope="col">Reprovados/matriculados</th><th scope="col">Taxa</th></tr></thead>
+  const comProf = PROF_GRAU[CURSO.rep] ? partes.filter(x => profDaCadeira(x.code, +x.ead).length) : [];
+  if (comProf.length) {
+    abas.hidden = false;
+    if (!duas) abas.innerHTML = '<button type="button" aria-pressed="true">Por semestre</button>';
+    if (aba === "prof") for (const b of abas.children) b.setAttribute("aria-pressed", false);
+    abas.insertAdjacentHTML("beforeend", `<button type="button" aria-pressed="${aba === "prof"}">Professores</button>`);
+  }
+  abas.style.gridTemplateColumns = `repeat(${abas.children.length || 1}, auto)`;
+  [...abas.children].forEach((b, i) => { if (i === partes.length) i = "prof"; b.onclick = () => { abreReprova(code, i); abas.querySelector("[aria-pressed=true]").focus({ preventScroll: true }); }; });
+  document.getElementById("rep-corpo").innerHTML = aba === "prof" ? comProf.map(x => profNaReprova(x.code, +x.ead, duas && nome(x))).join("") : `<table><thead><tr><th scope="col">${CURSO.tri ? "Trimestre" : "Semestre"}</th><th scope="col"><span class="largo">Reprovados/matriculados</span><span class="curto">Repr./matr.</span></th><th scope="col">Taxa</th></tr></thead>
     <tbody>${v.P.map(([per, [a, b]]) => linha(per, a, b)).join("")}</tbody><tfoot>${linha("Total", ...somaReprova(v.P))}</tfoot></table>`;
-  document.getElementById("rep-nota").textContent = naPos() ? `${code}. Conta todos os alunos da disciplina no programa. O portal publica a partir de 2020/2. Fonte: Portal de Dados Abertos da UFRGS.` : `${v.code.includes("/") ? "" : v.code}${duas ? `, só os semestres ${v.ead ? "EAD" : "presenciais"}` : ""}${v.code.includes("/") ? "" : ". "}Conta todos os alunos da cadeira, de qualquer curso. Não há dado publicado de 2013/2, 2021/1, 2022/1 e 2023/2. Fonte: Portal de Dados Abertos da UFRGS.`;
+  document.getElementById("rep-nota").textContent = aba === "prof" ? "Só os semestres em que o professor deu sozinho todas as turmas da cadeira. Dupla que deu as turmas junto fica numa linha só. Fontes: Portal de Matrícula e Portal de Dados Abertos da UFRGS." : (Object.keys(quem).length ? "Com um nome só, o número do semestre é daquele professor; com mais de um, é de todos juntos. " : "") + (naPos() ? `${code}. Conta todos os alunos da disciplina no programa. O portal publica a partir de 2020/2. Fonte: Portal de Dados Abertos da UFRGS.` : `${v.code.includes("/") ? "" : v.code}${duas ? `, só os semestres ${v.ead ? "EAD" : "presenciais"}` : ""}${v.code.includes("/") ? "" : ". "}Conta todos os alunos da cadeira, de qualquer curso. Não há dado publicado de 2013/2, 2021/1, 2022/1 e 2023/2. Fonte: Portal de Dados Abertos da UFRGS.`);
   document.getElementById("reprova").hidden = false;
   document.getElementById("rep-fechar").focus({ preventScroll: true });
   document.getElementById("rep-corpo").scrollTop = 0;
@@ -998,6 +1016,24 @@ function profDaCadeira(code, ead) {
     G.get(k).set(l[0], l);
   }
   return [...G].map(([k, m]) => [k, [...m.values()]]).sort((a, b) => profSoma(b[1])[1] - profSoma(a[1])[1]);
+}
+// {semestre: nomes de quem deu a cadeira, em HTML}; mais de três nomes ficam recolhidos
+function profQuem(code) {
+  const N = {}, so = {}, r = {};
+  for (const nome in PROFS) {
+    for (const l of PROFS[nome][0][code] || []) { (N[l[0]] = N[l[0]] || []).push(nome); so[l[0]] = true; }
+    for (const p of PROFS[nome][1][code] || []) (N[p] = N[p] || []).push(nome);
+  }
+  for (const p in N) {
+    const n = N[p], t = n.length > 1 ? n.slice(0, -1).join(", ") + " e " + n[n.length - 1] : n[0] + (so[p] ? "" : ", sem confirmação de que deu todas as turmas");
+    r[p] = n.length > 3 ? `<details><summary>${n.length} professores</summary>${t}</details>` : `<small>${t}</small>`;
+  }
+  return r;
+}
+function profNaReprova(code, ead, tit) {
+  const t = profTaxaCad(code, ead), linha = (n, x, a, b) => `<tr><th scope="row">${n}<small>${x}</small></th><td>${a}/${b}</td><td>${pct(a, b, 1)}</td></tr>`;
+  return `${tit ? `<h3>${tit}</h3>` : ""}<table><tbody>${profDaCadeira(code, ead).map(([n, l]) => linha(n, l.map(x => x[0]).join(", "), ...profSoma(l))).join("")}</tbody>
+    <tbody class="toda">${linha("Cadeira toda", "todos os semestres com dado", ...t)}</tbody></table>`;
 }
 function profCadDetalhe(code, ead) {
   const t = profTaxaCad(code, ead);
