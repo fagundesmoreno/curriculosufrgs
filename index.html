@@ -167,9 +167,9 @@
   #materia .caixa { display: flex; flex-direction: column; max-width: 600px; max-height: 84vh; margin: 0 auto; padding: 20px 0 0; border-radius: 12px; background: var(--card); box-shadow: var(--som); animation: abre 0.18s var(--curva); }
   .mat-topo { flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 0 16px 0 24px; }
   .mat-topo h2 { flex: 1; outline: none; min-width: 0; padding-top: 2px; overflow-wrap: anywhere; }
-  #mat-fechar { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-top: -2px; border-radius: 8px; color: var(--mut); }
-  #mat-fechar:hover { background: var(--hov); color: var(--fg); }
-  #mat-fechar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+  #mat-fechar, #img-fechar { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-top: -2px; border-radius: 8px; color: var(--mut); }
+  #mat-fechar:hover, #img-fechar:hover { background: var(--hov); color: var(--fg); }
+  #mat-fechar svg, #img-fechar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
   #mat-corpo { min-height: 0; padding: 0 24px 24px; overflow-y: auto; overscroll-behavior: contain; }
   #mat-corpo p { margin: 0; }
   #mat-corpo .mat-meta { margin-top: 4px; color: var(--mut); }
@@ -291,7 +291,7 @@
 
   /* ---- salvar e horários: cartão por cima do quadro ---- */
   #salvar, #horarios, #reprova { background: var(--veu); padding: 12vh 16px 32px; }
-  #salvar .caixa, #horarios .caixa, #reprova .caixa { max-width: 480px; margin: 0 auto; padding: 24px; border-radius: 12px; background: var(--card); box-shadow: var(--som); animation: abre 0.18s var(--curva); }
+  #salvar .caixa, #horarios .caixa, #reprova .caixa, #imagem .caixa { max-width: 480px; margin: 0 auto; padding: 24px; border-radius: 12px; background: var(--card); box-shadow: var(--som); animation: abre 0.18s var(--curva); }
   #horarios .caixa { max-width: 600px; }
   @keyframes abre { from { opacity: 0.4; transform: scale(0.985); } }
   .tela .grupo { margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: var(--mut); }
@@ -300,6 +300,17 @@
   .opcoes button[aria-pressed="true"] { background: var(--bg); color: var(--fg); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.16); }
   .primario { height: 36px; margin-top: 24px; padding: 0 16px; border-radius: 8px; font-weight: 500; background: var(--pri); color: #fff; }
   .primario:hover { filter: brightness(1.08); }
+  /* ---- imagem pronta para salvar, em tela de toque ---- */
+  #imagem { padding: 16px 12px; background: var(--veu); overscroll-behavior: contain; }
+  #imagem .caixa { padding: 16px 20px 20px; }
+  #imagem .mat-topo { padding: 0; }
+  #img-tit { outline: none; }
+  #img-diz { margin: 4px 0 0; font-size: 15px; line-height: 20px; color: var(--mut); }
+  #img-acoes { display: grid; gap: 4px; margin-top: 16px; }
+  #img-acoes[hidden], #img-envia[hidden], #img-foto[hidden] { display: none; }
+  #img-envia { height: 44px; margin: 0; text-align: center; }
+  #img-baixa { display: grid; place-items: center; height: 44px; font-size: 15px; color: var(--pri); text-decoration: none; }
+  #img-foto { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 8px; -webkit-touch-callout: default; }
   #horarios .caixa, #reprova .caixa { display: flex; flex-direction: column; align-items: flex-start; max-height: 76vh; }
   #hor-abas, #rep-abas { flex: none; width: 100%; margin-top: 16px; }
   #hor-abas[hidden], #rep-abas[hidden] { display: none; }
@@ -550,6 +561,12 @@
   <div id="mat-corpo"></div>
 </div></div>
 <div id="aviso" role="status" hidden></div>
+<div id="imagem" class="tela" hidden role="dialog" aria-modal="true" aria-labelledby="img-tit"><div class="caixa">
+  <div class="mat-topo"><h2 id="img-tit" tabindex="-1"></h2><button type="button" id="img-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p id="img-diz" role="status"></p>
+  <div id="img-acoes" hidden><button type="button" id="img-envia" class="primario">Salvar ou compartilhar</button><a id="img-baixa">Baixar arquivo</a></div>
+  <img id="img-foto" alt="Imagem do plano" hidden>
+</div></div>
 <div id="horarios" class="tela" hidden><div class="caixa">
   <h2 id="hor-tit"></h2>
   <div class="opcoes" id="hor-abas"><button type="button" data-a="todos">Todos os horários</button><button type="button" data-a="rec">Recomendados</button></div>
@@ -1440,30 +1457,71 @@ document.querySelectorAll("#salvar .opcoes").forEach((g) => g.addEventListener("
 }));
 document.getElementById("salvar-ok").addEventListener("click", async () => {
   fechaSalvar();
-  await exportPlan(escolhaSalvar.tema, escolhaSalvar.formato);
+  if (TOQUE.matches) { fechaImagem(); abreImagem("Gerando a imagem", "Leva alguns segundos."); }
+  const vez = imgVez;                                  // muda se a pessoa fechar a janela
+  if (TOQUE.matches) await new Promise(r => setTimeout(r, 50));   // a janela aparece antes de o aparelho ficar ocupado
+  if (vez !== imgVez) return;
+  try { await exportPlan(escolhaSalvar.tema, escolhaSalvar.formato, vez); }
+  catch (e) { if (vez === imgVez) abreImagem("Não deu para gerar a imagem", "Recarregue a página e tente de novo, ou escolha outro formato."); }
 });
 // fundo preto fora da caixa, ou Esc: fecha sem salvar
 document.getElementById("salvar").addEventListener("click", (e) => { if (e.target.id === "salvar") fechaSalvar(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechaSalvar(); });
+
+// ---- imagem pronta, em tela de toque -------------------------------------------
+const TOQUE = matchMedia("(pointer: coarse)");
+let imgUrl = "", imgArquivo = null, imgVez = 0;
+function fechaImagem() {
+  imgVez++; document.getElementById("imagem").hidden = true; imgArquivo = null;
+  document.getElementById("img-foto").removeAttribute("src");
+  if (imgUrl) { URL.revokeObjectURL(imgUrl); imgUrl = ""; }
+}
+function abreImagem(titulo, diz) {
+  const g = (id) => document.getElementById(id);
+  g("img-tit").textContent = titulo; g("img-diz").textContent = diz;
+  g("img-acoes").hidden = g("img-foto").hidden = true;
+  g("imagem").hidden = false; g("imagem").scrollTop = 0; g("img-tit").focus({ preventScroll: true });
+}
+function mostraImagem(blob, nome) {
+  const g = (id) => document.getElementById(id);
+  imgUrl = URL.createObjectURL(blob); imgArquivo = new File([blob], nome, { type: "image/png" });
+  let envia = false;
+  try { envia = !!navigator.share && navigator.canShare({ files: [imgArquivo] }); } catch (e) { /* aparelho sem o menu de compartilhar */ }
+  abreImagem("Imagem pronta", envia ? "Salve nas fotos ou mande para alguém. Também dá para tocar na imagem e segurar." : "Toque na imagem e segure para salvar nas fotos.");
+  g("img-envia").hidden = !envia; g("img-baixa").href = imgUrl; g("img-baixa").download = nome;
+  g("img-foto").src = imgUrl; g("img-acoes").hidden = g("img-foto").hidden = false;
+}
+document.getElementById("img-envia").addEventListener("click", async () => {
+  try { await navigator.share({ files: [imgArquivo] }); }
+  catch (e) { if (e.name !== "AbortError") document.getElementById("img-diz").textContent = "O menu do aparelho não abriu. Toque na imagem e segure para salvar."; }
+});
+document.getElementById("img-fechar").addEventListener("click", fechaImagem);
+document.getElementById("imagem").addEventListener("click", (e) => { if (e.target.id === "imagem") fechaImagem(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.getElementById("imagem").hidden) fechaImagem(); });
 
 function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);   // tempo de sobra para quem precisa confirmar o download
 }
 
-async function exportPlan(theme, formato) {
+async function exportPlan(theme, formato, vez) {
   if (typeof html2canvas !== "function") { alert("Biblioteca de captura não carregada."); return; }
   const view = formato === "horarios" ? buildExportHorarios(theme) : formato === "grade" ? buildExportGrade(theme) : buildExportView(theme);
   document.body.appendChild(view);
   try {
     const bg = theme === "light" ? "#ffffff" : "#0f1115";
-    const LIMITE = 16e6;
+    const LIMITE = TOQUE.matches ? 10e6 : 16e6;          // celular tem menos memória; 10 milhões de pontos ainda aguentam zoom
     const escala = Math.min(4.3, Math.sqrt(LIMITE / (view.offsetWidth * view.offsetHeight)));
     const canvas = await html2canvas(view, { backgroundColor: bg, scale: escala });
-    canvas.toBlob((b) => triggerDownload(b, "plano-" + CURSO.id + "-" + (formato || "lista") + "-" + theme + ".png"), "image/png");
+    const nome = "plano-" + CURSO.id + "-" + (formato || "lista") + "-" + theme + ".png";
+    const b = await new Promise(r => canvas.toBlob(r, "image/png"));
+    canvas.width = canvas.height = 0;                    // devolve a memória já: o iPhone tem um limite somado de imagens
+    if (!b) throw new Error("sem memória para a imagem");
+    if (!TOQUE.matches) triggerDownload(b, nome);
+    else if (vez === imgVez) mostraImagem(b, nome);      // fechou a janela no meio: não reabre
   } finally {
     view.remove();
   }
