@@ -196,7 +196,7 @@
   .mat-linha .onde { flex: none; font-size: 13px; color: var(--mut); } .mat-linha.falta .onde { color: var(--bad); }
   .mat-ou { display: block; font-size: 13px; line-height: 16px; color: var(--mut); }
   .mat-nada { color: var(--mut); }
-  #mat-corpo summary { padding: 8px 0; color: var(--mut); cursor: pointer; }
+  #mat-corpo h4 { margin: 12px 0 4px; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--mut); }
   .dedo .acoes { display: none !important; }        /* celular: tudo está na janela da matéria */
   /* tablet grande: o primeiro toque faz o papel do mouse (dependências e menu) e o segundo abre a janela */
   :root:not(.tablet) .abrir-btn { display: none; }
@@ -1046,7 +1046,8 @@ function attachDrop(cell, targetSem) {
     e.preventDefault();
     cell.classList.remove("drop", "bad-drop");
     const code = e.dataTransfer.getData("text/plain");
-    applyMove(code, targetSem, cell);
+    const c = state.find(x => x.code === code);
+    if (c) mudaMateria(code, () => applyMove(code, targetSem, cell), `${nomeCurto(c)} foi para o ${nomeSem(targetSem)}`);
   });
 }
 
@@ -1753,7 +1754,8 @@ function trava(c, sem, curto) {
   if (!prereqsOkAt(c, sem, map)) {
     if (curto) return "falta pré-requisito";
     const g = preGroups(c).map(x => x.filter(p => map[p])).find(x => x.length && !x.some(p => map[p].done || (map[p].sem > 0 && map[p].sem < sem)));
-    return `${g.map(p => nomeCurto(map[p])).join(" ou ")} precisa vir antes`;
+    const p = g.length === 1 && map[g[0]].sem > 0 ? map[g[0]] : null, q = p && culpada(p);
+    return `${g.map(p => nomeCurto(map[p])).join(" ou ")} precisa vir antes` + (p ? `, e está no ${nomeSem(p.sem)}` + (q ? ` por causa de ${nomeCurto(q)}, no ${q.sem}º` : "") : "");
   }
   if (!ofertaOk(c, sem)) return curto ? `só em /${c.oferta}` : `só é oferecida em ${nomePer()} /${c.oferta}, e o ${sem}º é /${parDe(sem)}`;
   if (c.minCred && !c.ouCred && cumCredBefore(sem) < c.minCred) return curto ? `exige ${c.minCred} créditos` : `exige ${c.minCred} créditos obrigatórios antes`;
@@ -1781,7 +1783,34 @@ function aviso(texto, desfaz) {
   }
   a.hidden = false;
   clearTimeout(avisoTimer);
-  avisoTimer = setTimeout(() => { a.hidden = true; }, desfaz ? 6000 : 3500);
+  avisoTimer = setTimeout(() => { a.hidden = true; }, desfaz ? 8000 : 4500);
+}
+
+// pré-requisitos dos pré-requisitos, até o começo da cadeia (sem os diretos). Num grupo "ou", segue a matéria que está valendo
+function cadeiaAntes(c) {
+  const map = byCode(), diretos = new Set(flatPre(c)), vistos = new Set([c.code]), r = [];
+  (function sobe(x) {
+    for (const g of preGroups(x)) {
+      const tem = g.filter(p => map[p]), vale = tem.filter(p => map[p].done || map[p].sem > 0);
+      for (const p of vale.length ? vale : tem) {
+        if (vistos.has(p)) continue;
+        vistos.add(p);
+        if (!diretos.has(p)) r.push(map[p]);
+        sobe(map[p]);
+      }
+    }
+  })(c);
+  return r;
+}
+// quem empurrou a matéria para o semestre em que está: sobe enquanto ela estiver no primeiro semestre possível depois do pré-requisito
+function culpada(c) {
+  const map = byCode(); let x = c;
+  for (let i = 0; i < 20; i++) {
+    const q = flatPre(x).map(p => map[p]).filter(p => p && !p.done && p.sem > 0).sort((a, b) => b.sem - a.sem)[0];
+    if (!q || proxOferta(x, q.sem + 1) !== x.sem) break;
+    x = q;
+  }
+  return x === c ? null : x;
 }
 
 let matAberta = null;
@@ -1789,17 +1818,24 @@ function abreMateria(code) {
   const c = state.find(x => x.code === code), map = byCode();
   if (!c) return;
   matAberta = code;
-  const onde = (x) => x.done ? "já cursada" : x.sem > 0 ? nomeSem(x.sem) : "fora do quadro";
+  const tipo = (x) => x.alt ? "alternativa" : x.elet ? "eletiva" : "";      // fora do quadro só há eletiva e alternativa, ou obrigatória que a pessoa tirou
+  const onde = (x) => x.done ? "já cursada" : x.sem > 0 ? nomeSem(x.sem) : tipo(x) || `sem ${nomePer()}`;
   const linha = (x, falta) => `<button type="button" class="mat-linha${falta ? " falta" : ""}" data-code="${x.code}"><span>${nomeCurto(x)}</span><span class="onde">${onde(x)}</span></button>`;
   const antes = preGroups(c).map(g => g.filter(p => map[p])).filter(g => g.length).map(g => {
     const falta = c.sem > 0 && !g.some(p => map[p].done || (map[p].sem > 0 && map[p].sem < c.sem));
     return g.map(p => linha(map[p], falta)).join('<span class="mat-ou">ou</span>');
   });
   if (c.minCred) antes.push(`<p class="mat-nada">${c.ouCred && antes.length ? "Ou" : "Exige"} ${c.minCred} créditos obrigatórios já cursados</p>`);
-  const diretas = descendantsOf(code), perto = new Set([code, ...diretas.map(x => x.code)]), longe = [];
-  (function desce(cd) { for (const d of descendantsOf(cd)) if (!perto.has(d.code)) { perto.add(d.code); longe.push(d); desce(d.code); } else if (diretas.includes(d) && cd === code) desce(d.code); })(code);
   const ordem = (a, b) => (a.sem || 99) - (b.sem || 99) || a.name.localeCompare(b.name);
-  diretas.sort(ordem); longe.sort(ordem);
+  // a cadeia inteira (pedido do André, 2027-01-01): Análise pede Cálculo B, que pede Vetores; sem Vetores na lista não se vê por que Análise foi para a frente
+  const acima = cadeiaAntes(c).sort(ordem);
+  const diretas = descendantsOf(code).sort(ordem), perto = new Set([code, ...diretas.map(x => x.code)]), longe = [], vistas = new Set();
+  (function desce(cd) {
+    if (vistas.has(cd)) return;
+    vistas.add(cd);
+    for (const d of descendantsOf(cd)) { if (!perto.has(d.code)) { perto.add(d.code); longe.push(d); } desce(d.code); }
+  })(code);
+  longe.sort(ordem);
 
   const card = makeCard(c);                          // etiquetas e botões iguais aos do quadro
   const meta = [...card.querySelectorAll(".ead-tag, .meta-row .pill")].map(e => e.textContent.trim()).filter(t => t && !t.startsWith("pré:"));
@@ -1817,16 +1853,17 @@ function abreMateria(code) {
     <p class="mat-meta">${[frente && frente.name, ...meta].filter(Boolean).join(" · ")}</p>
     ${problema.map(p => `<p class="mat-problema">${p[0].toUpperCase() + p.slice(1)}</p>`).join("")}
     ${c.done ? '<p class="mat-nada mat-feita">Marcada como já cursada: fica fora do quadro e conta nos créditos.</p>' : `
-    <p class="mat-onde">${c.sem > 0 ? `Está no ${nomeSem(c.sem)}` : "Está fora do quadro"}</p>
+    <p class="mat-onde">${c.sem > 0 ? `Está no ${nomeSem(c.sem)}` : tipo(c) ? `Matéria ${tipo(c)}, ainda sem ${nomePer()}` : `Está sem ${nomePer()}`}</p>
     <h3>${c.sem > 0 ? "Mover para" : "Colocar no"}</h3>
     <div class="chips">${chips.join("")}</div>
     <p id="mat-diz" role="status"></p>
     ${c.sem > 0 ? (presa ? `<p class="mat-nada mat-presa">Não dá para tirar do quadro: ${presa}</p>` : '<button type="button" class="mat-tirar" data-sem="0">Tirar do quadro</button>') : ""}`}
     <div class="mat-acoes"></div>
     <div class="mat-listas">
-      <section><h3>Precisa vir antes</h3>${antes.join("") || '<p class="mat-nada">Nenhum pré-requisito</p>'}</section>
+      <section><h3>Precisa vir antes</h3>${antes.join("") || '<p class="mat-nada">Nenhum pré-requisito</p>'}
+        ${acima.length ? `<h4>E antes ${antes.length > 1 ? "dessas" : "dessa"}</h4>${acima.map(x => linha(x, c.sem > 0 && !x.done && !(x.sem > 0 && x.sem < c.sem))).join("")}` : ""}</section>
       <section><h3>Dependem dela</h3>${diretas.map(x => linha(x)).join("") || '<p class="mat-nada">Nenhuma matéria</p>'}
-        ${longe.length ? `<details><summary>E mais ${longe.length} adiante na cadeia</summary>${longe.map(x => linha(x)).join("")}</details>` : ""}</section>
+        ${longe.length ? `<h4>E depois ${diretas.length > 1 ? "dessas" : "dessa"}</h4>${longe.map(x => linha(x)).join("")}` : ""}</section>
     </div>`;
   const acoes = corpo.querySelector(".mat-acoes");
   acoes.append(...card.querySelectorAll(".acoes > a, .acoes > button:not(.abrir-btn)"));
@@ -1852,14 +1889,21 @@ function abreMateria(code) {
 const fechaMateria = () => { matAberta = null; document.getElementById("materia").hidden = true; };
 
 // faz a mudança, fecha a janela sem a página pular e oferece desfazer
-function mudaMateria(faz, texto) {
-  const era = state.map(x => [x, x.sem, x.done]), cod = matAberta, y = window.scrollY;
+function mudaMateria(cod, faz, texto) {
+  const era = state.map(x => [x, x.sem, x.done]), y = window.scrollY;
   const pagina = (f) => { const t = window.scrollY; f(); window.scrollTo({ top: t, behavior: "instant" }); };
   if (faz() === false) return;
-  fechaMateria();
+  if (matAberta) fechaMateria();
+  if (!era.some(([x, s, d]) => x.sem !== s || x.done !== d)) return;
   window.scrollTo({ top: y, behavior: "instant" });
-  const junto = era.filter(([x, s]) => x.sem !== s && x.code !== cod).length;
-  aviso(texto + (junto === 1 ? ", e 1 que depende dela foi junto" : junto ? `, e ${junto} que dependem dela foram junto` : ""), () => pagina(() => {
+  const junto = era.filter(([x, s]) => x.sem !== s && x.code !== cod).map(([x]) => x).sort((a, b) => a.sem - b.sem || a.name.localeCompare(b.name));
+  // no quadro, a cadeia inteira fica acesa nos lugares novos; no celular, o aviso diz quem andou
+  const el = [...document.querySelectorAll("#board .card")].find(x => x.dataset.code === cod);
+  if (el && !RAIZ.classList.contains("dedo") && el.acende) { el.acende(); el.classList.remove("tocada"); }
+  const mostra = junto.length > 4 ? 3 : 4, nomes = junto.slice(0, mostra).map(x => `${nomeCurto(x)} (${x.sem}º)`);
+  if (junto.length > mostra) nomes.push(`mais ${junto.length - mostra}`);
+  const lista = nomes.length > 1 ? nomes.slice(0, -1).join(", ") + " e " + nomes[nomes.length - 1] : nomes[0];
+  aviso(texto + (junto.length ? `. ${junto.length > 1 ? "Foram" : "Foi"} junto: ${lista}` : ""), () => pagina(() => {
     for (const [x, s, d] of era) { x.sem = s; x.done = d; }
     render();
   }));
@@ -1875,7 +1919,7 @@ document.getElementById("materia").addEventListener("click", (e) => {
   else if (b.matches(".rep-btn")) abreReprova(code);
   else if (b.matches(".hor-btn")) abreHorarios(code);
   else if (b.matches(".grade-btn")) document.getElementById("semana-btn").click();
-  else if (b.matches(".done-btn")) mudaMateria(() => toggleDone(code), nomeCurto(c) + (c.done ? " não conta mais como já cursada" : " foi marcada como já cursada"));
+  else if (b.matches(".done-btn")) mudaMateria(code, () => toggleDone(code), nomeCurto(c) + (c.done ? " não conta mais como já cursada" : " foi marcada como já cursada"));
   else if (b.dataset.sem) {
     const sem = +b.dataset.sem, m = motivo(code, sem);
     if (sem === c.sem) return;
@@ -1883,7 +1927,7 @@ document.getElementById("materia").addEventListener("click", (e) => {
       document.getElementById("mat-diz").textContent = (sem ? `Não dá para mover para o ${nomeSem(sem)}: ` : "Não dá para tirar: ") + m + ".";
       return;
     }
-    mudaMateria(() => {
+    mudaMateria(code, () => {
       if (sem) return applyMove(code, sem);
       cascade(code, 0);
       folderOpen[poolKeyOf(c)] = true;
@@ -1916,7 +1960,7 @@ document.addEventListener("pointerdown", (e) => {
   const c = card && state.find(x => x.code === card.dataset.code);
   if (c) card.draggable = !dedo && !c.done;              // com o dedo não há arrastar: o navegador seguraria a matéria no meio da rolagem
 }, true);
-document.addEventListener("click", (e) => { if (naTablet() && !e.target.closest(".card, .tela, #aviso")) apagaCadeia(); });
+document.addEventListener("click", (e) => { if (!e.target.closest(".card, .tela, #aviso")) apagaCadeia(); });
 
 // ---- tela inicial: 4 áreas -> currículos da área ------------------------------------
 // ---- favoritos e curso de abertura ------------------------------------------------
