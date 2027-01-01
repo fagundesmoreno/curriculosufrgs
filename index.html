@@ -177,14 +177,17 @@
   #mat-corpo h3 { margin: 24px 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; }
   .mat-acoes { margin-top: 20px; padding: 4px 0; border: solid var(--bd); border-width: 1px 0; }
   .mat-acoes > * { display: flex; align-items: center; gap: 8px; width: calc(100% + 16px); min-height: 40px; margin: 0 -8px; padding: 4px 8px; border-radius: 8px; line-height: 20px; color: var(--a); font-weight: 500; }
-  .mat-acoes > :hover { background: var(--hov); text-decoration: none; } .chip:not(.nao, .atual):hover { background: var(--sel); }
+  .mat-acoes > :hover { background: var(--hov); text-decoration: none; } .chip:not(.nao, .atual):hover { box-shadow: 0 0 0 1.5px var(--vds); }
   .mat-acoes .onde { margin-left: auto; color: var(--mut); font-weight: 400; text-align: right; }
   .mat-acoes > :not(.done-btn)::after { content: ""; flex: none; width: 7px; height: 7px; margin-right: 2px; border: solid var(--ap); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
   #mat-corpo .mat-feita { margin-top: 16px; }
   #mat-corpo .mat-onde { margin-top: 20px; font-size: 16px; line-height: 24px; font-weight: 600; } #mat-corpo .mat-onde + h3 { margin-top: 12px; font-weight: 400; color: var(--mut); }
   .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
-  .chip { height: 44px; border-radius: 8px; text-align: center; font-size: 15px; font-weight: 500; background: var(--hov); color: var(--fg); }
-  .chip.nao { background: none; color: var(--mut); opacity: .55; cursor: default; } .chip.atual { background: var(--pri); color: #fff; cursor: default; }
+  .chip { min-height: 48px; padding: 4px 2px; border-radius: 8px; text-align: center; font-size: 15px; line-height: 20px; font-weight: 500; background: var(--vdf); color: var(--vdl); }
+  .chip span, .chip small { display: block; } .chip small { font-size: 12px; line-height: 14px; font-weight: 400; }
+  .chip.nao { background: var(--hov); color: var(--mut); cursor: default; } .chip.nao span { font-weight: 400; text-decoration: line-through; }
+  .chip.atual { background: var(--pri); color: #fff; cursor: default; }
+  #mat-corpo .mat-presa { margin-top: 8px; }
   #mat-corpo #mat-diz { margin-top: 8px; color: var(--bad); } #mat-diz:empty { display: none; }
   .mat-tirar { min-height: 36px; margin-top: 4px; color: var(--a); font-weight: 500; }
   .mat-listas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
@@ -194,7 +197,13 @@
   .mat-ou { display: block; font-size: 13px; line-height: 16px; color: var(--mut); }
   .mat-nada { color: var(--mut); }
   #mat-corpo summary { padding: 8px 0; color: var(--mut); cursor: pointer; }
-  .dedo .acoes { display: none !important; }        /* com o dedo, tudo está na janela da matéria */
+  .dedo .acoes { display: none !important; }        /* celular: tudo está na janela da matéria */
+  /* tablet grande: o primeiro toque faz o papel do mouse (dependências e menu) e o segundo abre a janela */
+  :root:not(.tablet) .abrir-btn { display: none; }
+  .tablet .card:not(.tocada) .acoes { display: none; }
+  .tablet .card.tocada { z-index: 6; } .tablet .card.tocada .acoes { display: flex; visibility: visible; }
+  .tablet .acoes a, .tablet .acoes button { padding: 10px 12px; font-size: 14px; }
+  .tablet .board { cursor: pointer; }               /* sem isto o iPad não avisa o toque fora das matérias */
   #aviso { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 997; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 10px; transform: translateX(-50%); background: var(--fg); color: var(--bg); box-shadow: var(--som); }
   #aviso button { flex: none; padding: 6px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -241,11 +250,13 @@
     .legend dl { grid-template-columns: minmax(0, 1fr); }
     #materia { padding: 16px 12px; } #materia .caixa { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding-top: 16px; }
     .mat-topo { padding: 0 8px 0 16px; } #mat-corpo { padding: 0 16px 16px; } .mat-listas { grid-template-columns: 1fr; }
-    .chips { grid-template-columns: repeat(3, 1fr); gap: 6px; } .chip { font-size: 14px; }
+    .chips { grid-template-columns: repeat(3, 1fr); gap: 6px; } .chip { font-size: 14px; } .chip small { font-size: 11px; }
     .mat-acoes > *, .mat-linha, .mat-tirar { min-height: 44px; }
   }
   /* celular em pé ou deitado, e tablet: o cabeçalho rola com a página, nada fica preso no topo (pedido dele, 2027-01-01) */
-  @media (max-width: 640px), (pointer: coarse), (max-height: 560px) { header { position: relative; } .sm-topo { position: static; } }
+  @media (max-width: 640px), (max-height: 560px) { header { position: relative; } .sm-topo { position: static; } }
+  @media (pointer: coarse) { .linha2 .meta { display: none; } }      /* "Arraste as matérias": com o dedo não há arrastar */
+  @media (pointer: coarse) { :root:not(.tela-grande) header { position: relative; } :root:not(.tela-grande) .sm-topo { position: static; } }   /* tablet de 9 polegadas ou mais: como no computador */
   /* celular deitado: cabeçalho mais baixo */
   @media (max-height: 560px) and (min-width: 641px) {
     header { padding-top: 8px; padding-bottom: 6px; gap: 0 12px; } header h1 { font-size: 18px; line-height: 24px; } .linha2 { font-size: 13px; line-height: 20px; }
@@ -605,8 +616,8 @@
 <div class="legend">
   <h2>Como ler o quadro</h2>
   <dl>
-    <div><dt><i class="i-verde"></i></dt><dd>com o mouse numa matéria: as que dependem dela e os pré-requisitos já cursados</dd></div>
-    <div><dt><i class="i-verm"></i></dt><dd>com o mouse numa matéria: os pré-requisitos que ainda faltam</dd></div>
+    <div><dt><i class="i-verde"></i></dt><dd>com o mouse numa matéria (no tablet, um toque): as que dependem dela e os pré-requisitos já cursados</dd></div>
+    <div><dt><i class="i-verm"></i></dt><dd>com o mouse numa matéria (no tablet, um toque): os pré-requisitos que ainda faltam</dd></div>
     <div><dt>Linha</dt><dd>junta a matéria sob o mouse às que vêm antes e depois dela na cadeia</dd></div>
     <div><dt><i class="i-brk"></i></dt><dd>pré-requisito ou créditos que faltam, semestre do tipo errado ou choque de horário</dd></div>
     <div><dt>Reprovação</dt><dd>reprovados sobre matriculados, somando os semestres com dado; clicando, aparece cada semestre</dd></div>
@@ -1008,6 +1019,7 @@ function makeCard(c) {
       ${ORIG_SEM[c.code] > 0 && !c.done && ORIG_SEM[c.code] !== c.sem ? `<span class="pill era" title="Semestre desta matéria no currículo oficial">era S${ORIG_SEM[c.code]}</span>` : ''}
     </div>
     <div class="acoes">
+      <button class="abrir-btn" type="button">Detalhes e mover</button>
       ${PLANO[c.code] ? `<a class="plano-link" href="${PLANO_BASE + PLANO[c.code]}" target="_blank" rel="noopener" draggable="false" title="Plano de ensino">Plano</a>` : ''}
       ${temHorario() && HORARIOS[c.code] && !c.done ? '<button class="hor-btn" type="button" title="Turmas e horários de cada período">Horários</button>' : ''}
       ${partesReprova(c).length ? `<button class="rep-btn" type="button" title="Taxa de reprovação em cada semestre">Reprovação ${rotuloReprova(c)}</button>` : ''}
@@ -1290,10 +1302,12 @@ function bindCards() {
       if (e.target.closest(".rep-btn")) { abreReprova(card.dataset.code); return; }
       if (e.target.closest(".hor-btn")) { abreHorarios(card.dataset.code); return; }
       if (e.target.closest(".done-btn")) { toggleDone(card.dataset.code); return; }
+      if (naTablet() && !jaTocada && !e.target.closest(".abrir-btn")) { card.acende(); return; }   // 1º toque: dependências
       abreMateria(card.dataset.code);
     });
-    card.addEventListener("mouseenter", () => {
-      if (document.documentElement.classList.contains("dedo")) return;   // toque: o navegador finge um mouse parado em cima
+    card.acende = () => {
+      apagaCadeia();
+      if (naTablet()) card.classList.add("tocada");
       const code = card.dataset.code;
       const pre = new Set(), post = new Set();
       (function up(cd) {
@@ -1308,8 +1322,11 @@ function bindCards() {
         if (post.has(c)) el.classList.add("highlight-post");
       });
       poeFoco(card);
-    });
+    };
+    // com o dedo o navegador finge um mouse parado em cima: no celular não vale, no tablet a cadeia fica até o próximo toque
+    card.addEventListener("mouseenter", () => { if (!RAIZ.classList.contains("dedo")) card.acende(); });
     card.addEventListener("mouseleave", () => {
+      if (naTablet()) return;
       tiraFoco();
       document.querySelectorAll(".card").forEach(el => {
         el.classList.remove("highlight-pre", "highlight-post");
@@ -1730,15 +1747,16 @@ const nomePer = () => typeof periodo === "function" ? periodo() : "semestre";   
 const nomeSem = (n) => `${n}º ${nomePer()}`;
 const nomeCurto = (c) => c.name.replace(/\s*—\s*EAD\s*$/, "");
 
-// o que impede a matéria de estar no semestre ("" se nada). Mesmas travas de cascade().
-function trava(c, sem) {
+// o que impede a matéria de estar no semestre ("" se nada). Mesmas travas de cascade(). curto: o texto que cabe no botão do semestre
+function trava(c, sem, curto) {
   const map = byCode();
   if (!prereqsOkAt(c, sem, map)) {
+    if (curto) return "falta pré-requisito";
     const g = preGroups(c).map(x => x.filter(p => map[p])).find(x => x.length && !x.some(p => map[p].done || (map[p].sem > 0 && map[p].sem < sem)));
     return `${g.map(p => nomeCurto(map[p])).join(" ou ")} precisa vir antes`;
   }
-  if (!ofertaOk(c, sem)) return `só é oferecida em ${nomePer()} /${c.oferta}, e o ${sem}º é /${parDe(sem)}`;
-  if (c.minCred && !c.ouCred && cumCredBefore(sem) < c.minCred) return `exige ${c.minCred} créditos obrigatórios antes`;
+  if (!ofertaOk(c, sem)) return curto ? `só em /${c.oferta}` : `só é oferecida em ${nomePer()} /${c.oferta}, e o ${sem}º é /${parDe(sem)}`;
+  if (c.minCred && !c.ouCred && cumCredBefore(sem) < c.minCred) return curto ? `exige ${c.minCred} créditos` : `exige ${c.minCred} créditos obrigatórios antes`;
   return "";
 }
 // por que a matéria não pode ir para o semestre (0 = fora do quadro); "" se pode
@@ -1789,9 +1807,10 @@ function abreMateria(code) {
   const problema = c.sem > 0 && !c.done ? [trava(c, c.sem), ...(CHOQUE[code] || [])].filter(Boolean) : [];
   const n = Math.max(...[...document.querySelectorAll("#board .cell")].map(e => +e.dataset.sem)), chips = [];
   for (let k = 1; k <= n; k++) {
-    const aqui = k === c.sem, nao = !aqui && motivo(code, k);
-    chips.push(`<button type="button" class="chip${aqui ? " atual" : nao ? " nao" : ""}" data-sem="${k}"${aqui ? ' aria-current="true"' : nao ? ' aria-disabled="true"' : ""}>${nomeSem(k)}</button>`);
+    const aqui = k === c.sem, nao = !aqui && trava(c, k, true);          // verde: pode; riscado, com o motivo: não pode
+    chips.push(`<button type="button" class="chip${aqui ? " atual" : nao ? " nao" : ""}" data-sem="${k}"${aqui ? ' aria-current="true"' : nao ? ' aria-disabled="true"' : ""}><span>${nomeSem(k)}</span>${aqui ? "<small>está aqui</small>" : nao ? `<small>${nao}</small>` : ""}</button>`);
   }
+  const presa = c.sem > 0 && motivo(code, 0);
   document.getElementById("mat-tit").textContent = nomeCurto(c);
   const corpo = document.getElementById("mat-corpo");
   corpo.innerHTML = `
@@ -1802,7 +1821,7 @@ function abreMateria(code) {
     <h3>${c.sem > 0 ? "Mover para" : "Colocar no"}</h3>
     <div class="chips">${chips.join("")}</div>
     <p id="mat-diz" role="status"></p>
-    ${c.sem > 0 ? '<button type="button" class="mat-tirar" data-sem="0">Tirar do quadro</button>' : ""}`}
+    ${c.sem > 0 ? (presa ? `<p class="mat-nada mat-presa">Não dá para tirar do quadro: ${presa}</p>` : '<button type="button" class="mat-tirar" data-sem="0">Tirar do quadro</button>') : ""}`}
     <div class="mat-acoes"></div>
     <div class="mat-listas">
       <section><h3>Precisa vir antes</h3>${antes.join("") || '<p class="mat-nada">Nenhum pré-requisito</p>'}</section>
@@ -1810,7 +1829,7 @@ function abreMateria(code) {
         ${longe.length ? `<details><summary>E mais ${longe.length} adiante na cadeia</summary>${longe.map(x => linha(x)).join("")}</details>` : ""}</section>
     </div>`;
   const acoes = corpo.querySelector(".mat-acoes");
-  acoes.append(...card.querySelectorAll(".acoes > a, .acoes > button"));
+  acoes.append(...card.querySelectorAll(".acoes > a, .acoes > button:not(.abrir-btn)"));
   const extenso = (sel, nome, valor) => {            // na janela há espaço: nomes por extenso
     const b = acoes.querySelector(sel);
     if (b) b.replaceChildren(Object.assign(document.createElement("span"), { textContent: nome }), Object.assign(document.createElement("span"), { className: "onde", textContent: valor || "" }));
@@ -1877,13 +1896,27 @@ window.addEventListener("keydown", (e) => {          // antes dos outros Esc; co
   e.stopImmediatePropagation();
   fechaMateria();
 }, true);
-// com o dedo não há arrastar nem menu do mouse: o navegador não pode segurar a matéria no meio da rolagem
+// Tablet grande (9 polegadas ou mais; pedido do André, 2027-01-01) fica como o computador: o primeiro toque mostra as dependências no
+// quadro e o segundo abre a janela. O navegador não informa polegadas: o lado menor da tela com 768 px ou mais pega do iPad de 9,7" para
+// cima e deixa de fora o iPad mini (744) e os celulares, em que o toque abre a janela direto.
+const RAIZ = document.documentElement, telaGrande = () => Math.min(screen.width, screen.height) >= 768;
+const naTablet = () => RAIZ.classList.contains("tablet");
+RAIZ.classList.toggle("tela-grande", telaGrande());
+let jaTocada = false;
+function apagaCadeia() {
+  tiraFoco();
+  document.querySelectorAll(".highlight-pre, .highlight-post, .tocada").forEach(e => e.classList.remove("highlight-pre", "highlight-post", "tocada"));
+}
 document.addEventListener("pointerdown", (e) => {
   const dedo = e.pointerType !== "mouse", card = e.target.closest && e.target.closest(".card");
-  document.documentElement.classList.toggle("dedo", dedo);
+  const tablet = dedo && telaGrande() && !document.getElementById("board").classList.contains("list-mode");
+  RAIZ.classList.toggle("tablet", tablet);
+  RAIZ.classList.toggle("dedo", dedo && !tablet);        // celular: sem menu do mouse, tudo está na janela da matéria
+  jaTocada = !!card && card.classList.contains("tocada");
   const c = card && state.find(x => x.code === card.dataset.code);
-  if (c) card.draggable = !dedo && !c.done;
+  if (c) card.draggable = !dedo && !c.done;              // com o dedo não há arrastar: o navegador seguraria a matéria no meio da rolagem
 }, true);
+document.addEventListener("click", (e) => { if (naTablet() && !e.target.closest(".card, .tela, #aviso")) apagaCadeia(); });
 
 // ---- tela inicial: 4 áreas -> currículos da área ------------------------------------
 // ---- favoritos e curso de abertura ------------------------------------------------
