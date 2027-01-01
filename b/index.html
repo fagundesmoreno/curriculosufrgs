@@ -96,8 +96,8 @@
   .pill:has(+ .pill)::after { content: " ·"; color: var(--mut); font-weight: 400; }   /* no fim, para a linha de baixo não começar com ponto */
   .board .pill.minc:not(.ok), .board .pill.of:not(.ok), .pill.choque { color: var(--av); font-weight: 600; }
   /* no mouse o fundo não escurece (pedido dele): só o contorno na cor da frente */
-  .card:hover, .card.plano-open { z-index: 6; }
-  .card:hover:not(.broken), .card.plano-open:not(.broken) { outline: 1.5px solid var(--ctn, var(--ts)); }
+  .card:hover { z-index: 6; }
+  .card:hover:not(.broken) { outline: 1.5px solid var(--ctn, var(--ts)); }
   .card:active { cursor: grabbing; }
   .card.dragging { opacity: 0.35; }
   .card.broken { box-shadow: 0 0 0 1.5px var(--av); }
@@ -110,11 +110,11 @@
   .acoes { position: absolute; left: 0; top: calc(100% - 4px); z-index: 7; display: flex; padding: 4px; border-radius: 8px; background: var(--card); box-shadow: var(--som); visibility: hidden; }
   .cell.ult .acoes { left: auto; right: 0; }   /* última coluna: abre para dentro da página */
   .acoes.dir { left: auto; right: 0; }         /* sem espaço à direita (ladoMenu, em secao_reprova.py) */
-  .card:not(:hover):not(.plano-open) .acoes { display: none; }
+  .card:not(:hover) .acoes { display: none; }
   @media (max-width: 480px) { .acoes { max-width: 320px; flex-wrap: wrap; } }
   .acoes:not(:has(a, button)) { display: none; }
-  .card:hover .acoes, .card.plano-open .acoes { visibility: visible; }
-  .card.dragging .acoes, .touch-ghost .acoes { visibility: hidden !important; }
+  .card:hover .acoes { visibility: visible; }
+  .card.dragging .acoes { visibility: hidden !important; }
   .acoes a, .acoes button { padding: 4px 8px; border-radius: 4px; font-size: 13px; line-height: 20px; white-space: nowrap; color: var(--a); }
   .acoes a:hover, .acoes button:hover { background: var(--hov); text-decoration: none; }
 
@@ -162,9 +162,38 @@
   #fonte > div { margin-bottom: 12px; }
   .credit b { font-weight: 600; color: var(--fg); }
 
-  /* ---- arrastar por toque ---- */
-  .card.touch-ghost { position: fixed; z-index: 999; pointer-events: none; opacity: 1; margin: 0; background: var(--mat); box-shadow: var(--som); transform: translate(-50%, -50%); }
-  body.touch-dragging { touch-action: none; overflow: hidden; }
+  /* ---- janela da matéria (secao_materia.py) ---- */
+  #materia { padding: 8vh 16px 32px; background: var(--veu); overscroll-behavior: contain; }
+  #materia .caixa { display: flex; flex-direction: column; max-width: 600px; max-height: 84vh; margin: 0 auto; padding: 20px 0 0; border-radius: 12px; background: var(--card); box-shadow: var(--som); animation: abre 0.18s var(--curva); }
+  .mat-topo { flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 0 16px 0 24px; }
+  .mat-topo h2 { flex: 1; outline: none; min-width: 0; padding-top: 2px; overflow-wrap: anywhere; }
+  #mat-fechar { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-top: -2px; border-radius: 8px; color: var(--mut); }
+  #mat-fechar:hover { background: var(--hov); color: var(--fg); }
+  #mat-fechar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+  #mat-corpo { min-height: 0; padding: 0 24px 24px; overflow-y: auto; overscroll-behavior: contain; }
+  #mat-corpo p { margin: 0; }
+  #mat-corpo .mat-meta { margin-top: 4px; color: var(--mut); }
+  #mat-corpo .mat-problema { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: var(--bad-bg); color: var(--bad); }
+  #mat-corpo h3 { margin: 24px 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; }
+  .mat-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .mat-acoes > * { display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 8px; background: var(--hov); color: var(--a); font-weight: 500; }
+  .mat-acoes > :hover, .chip:not(.nao, .atual):hover { background: var(--sel); }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+  .chip { height: 44px; border-radius: 8px; text-align: center; font-size: 15px; font-weight: 500; background: var(--hov); color: var(--fg); }
+  .chip small { margin-left: 3px; font-size: 12px; font-weight: 400; color: var(--mut); }
+  .chip.nao { background: none; color: var(--mut); opacity: .55; cursor: default; } .chip.atual { background: var(--pri); color: #fff; cursor: default; } .chip.atual small { color: inherit; }
+  #mat-corpo #mat-diz { margin-top: 8px; color: var(--bad); } #mat-diz:empty { display: none; }
+  .mat-tirar { min-height: 36px; margin-top: 4px; color: var(--a); font-weight: 500; }
+  .mat-listas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  .mat-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% + 16px); min-height: 36px; margin: 0 -8px; padding: 6px 8px; border-radius: 8px; line-height: 20px; }
+  .mat-linha:hover { background: var(--hov); }
+  .mat-linha .onde { flex: none; font-size: 13px; color: var(--mut); } .mat-linha.falta .onde { color: var(--bad); }
+  .mat-ou { display: block; font-size: 13px; line-height: 16px; color: var(--mut); }
+  .mat-nada { color: var(--mut); }
+  #mat-corpo summary { padding: 8px 0; color: var(--mut); cursor: pointer; }
+  .dedo .acoes { display: none !important; }        /* com o dedo, tudo está na janela da matéria */
+  #aviso { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 997; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 10px; transform: translateX(-50%); background: var(--fg); color: var(--bg); box-shadow: var(--som); }
+  #aviso button { flex: none; padding: 6px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
   /* ---- celular: lista por semestre ---- */
   .board.list-mode { display: block; padding-bottom: 24px; }
@@ -176,9 +205,8 @@
   .list-mode .card { padding: 10px 12px; }
   .list-mode .name { font-size: 16px; line-height: 22px; }
   .list-mode .meta-row, .list-mode .ead-tag { font-size: 13px; line-height: 18px; }
-  .list-mode .acoes { position: static; display: none; width: max-content; max-width: 100%; flex-wrap: wrap; margin-top: 8px; }
-  .list-mode .card.plano-open .acoes { display: flex; visibility: visible; }
-  .list-mode .acoes a, .list-mode .acoes button { padding: 10px 12px; font-size: 14px; }
+  .list-mode .acoes { display: none !important; }
+  .list-mode .card { cursor: pointer; }
 
   /* coluna estreita: quebra com hífen; enquanto há espaço, só palavra comprida */
   @media (max-width: 1400px) {
@@ -208,6 +236,18 @@
     .largo { display: none; } .curto { display: inline; }
     .folder-body { grid-template-columns: 1fr; }
     .legend dl { grid-template-columns: minmax(0, 1fr); }
+    #materia { padding: 16px 12px; } #materia .caixa { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding-top: 16px; }
+    .mat-topo { padding: 0 8px 0 16px; } #mat-corpo { padding: 0 16px 16px; } .mat-listas { grid-template-columns: 1fr; }
+    .chips { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+    .mat-acoes > *, .mat-linha, .mat-tirar { min-height: 44px; }
+  }
+  /* celular em pé ou deitado, e tablet: o cabeçalho rola com a página, nada fica preso no topo (pedido dele, 2027-01-01) */
+  @media (max-width: 640px), (pointer: coarse), (max-height: 560px) { header { position: relative; } .sm-topo { position: static; } }
+  /* celular deitado: cabeçalho mais baixo */
+  @media (max-height: 560px) and (min-width: 641px) {
+    header { padding-top: 8px; padding-bottom: 6px; gap: 0 12px; } header h1 { font-size: 18px; line-height: 24px; } .linha2 { font-size: 13px; line-height: 20px; }
+    #materia { padding: 12px; } #materia .caixa { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding-top: 12px; }
+    #horarios, #reprova, #salvar { padding-top: 12px; padding-bottom: 12px; } #horarios .caixa, #reprova .caixa { max-height: calc(100vh - 24px); padding: 16px 20px; } #hor-fechar, #rep-fechar { margin-top: 10px; }
   }
   @media (max-width: 380px) {
     header { column-gap: 12px; } .medio { display: none; } .stat { font-size: 11px; column-gap: 8px; }
@@ -549,6 +589,11 @@
     <div>Contato e chave pix: <a href="mailto:fagundesmoreno@icloud.com">fagundesmoreno@icloud.com</a> · <a href="https://fagundesmoreno.github.io/" target="_blank" rel="noopener">fagundesmoreno.github.io</a></div>
   </div>
 </div></div>
+<div id="materia" class="tela" hidden role="dialog" aria-modal="true" aria-labelledby="mat-tit"><div class="caixa">
+  <div class="mat-topo"><h2 id="mat-tit" tabindex="-1"></h2><button type="button" id="mat-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="mat-corpo"></div>
+</div></div>
+<div id="aviso" role="status" hidden></div>
 <div id="horarios" class="tela" hidden><div class="caixa">
   <h2 id="hor-tit"></h2>
   <div class="opcoes" id="hor-abas"><button type="button" data-a="todos">Todos os horários</button><button type="button" data-a="rec">Recomendados</button></div>
@@ -616,7 +661,7 @@
 <div class="pool-section">
   <div class="pool-title">
     Eletivas fora do quadro
-    <span class="hint">Clique na pasta para abrir. Arraste a matéria para um <span data-per="">semestre</span> e ela cai na frente certa sozinha. Para tirar, arraste de volta para cá.</span>
+    <span class="hint">Abra uma pasta e clique na matéria para ver os detalhes dela e escolher o <span data-per="">semestre</span>. No computador também dá para arrastar.</span>
   </div>
   <div class="pool" id="pool"></div>
 </div>
@@ -1216,6 +1261,7 @@ function applyMove(code, targetSem, cellEl) {
   const moved = cascade(code, targetSem);
   if (moved === false) {
     if (cellEl) flashBad(cellEl);
+    aviso(`${nomeCurto(course)} não pode ir para o ${siglaSem(targetSem)}: ${motivo(code, targetSem)}.`);
     return false;
   }
   render();
@@ -1391,7 +1437,7 @@ function render() {
     const code = e.dataTransfer.getData("text/plain");
     const course = state.find(c => c.code === code);
     const moved = cascade(code, 0);
-    if (moved === false) { flashBad(pool); return; }
+    if (moved === false) { flashBad(pool); aviso("Não dá para tirar: " + motivo(code, 0) + "."); return; }
     if (course) folderOpen[poolKeyOf(course)] = true;
     render();
   };
@@ -1453,16 +1499,17 @@ function bindCards() {
       card.classList.add("dragging");
     });
     card.addEventListener("dragend", () => card.classList.remove("dragging"));
-    // clicar na matéria revela/oculta o botão "Plano" (além do hover no desktop)
+    // clicar na matéria abre a janela dela (abreMateria)
     card.addEventListener("click", (e) => {
       if (e.target.closest(".plano-link")) return;     // clique no próprio link só abre
       if (e.target.closest(".sum-btn")) { abreSumula(card.dataset.code); return; }
       if (e.target.closest(".rep-btn")) { abreReprova(card.dataset.code); return; }
       if (e.target.closest(".hor-btn")) { abreHorarios(card.dataset.code); return; }
       if (e.target.closest(".done-btn")) { toggleDone(card.dataset.code); return; }
-      card.classList.toggle("plano-open");
+      abreMateria(card.dataset.code);
     });
     card.addEventListener("mouseenter", () => {
+      if (document.documentElement.classList.contains("dedo")) return;   // toque: o navegador finge um mouse parado em cima
       const code = card.dataset.code;
       const pre = new Set(), post = new Set();
       (function up(cd) {
@@ -1903,105 +1950,146 @@ function buildExportView(theme) {
 }
 
 
-// ===== Polyfill de arrastar por TOQUE (mouse continua no DnD nativo) =====
-// Registrado uma vez via delegação; sobrevive aos re-renders. Long-press engata o
-// arrasto (swipe rápido rola a página). Reaproveita applyMove()/cascade().
-let touchDrag = null; // { code, card, ghost, engaged, x0, y0, timer, lastCell }
-const HOLD_MS = 200, MOVE_TOL = 10;
+// ===== Janela da matéria: abre ao clicar ou tocar =====
+const siglaSem = (n) => (typeof letra === "function" ? letra() : "S") + n;
+const nomeCurto = (c) => c.name.replace(/\s*—\s*EAD\s*$/, "");
 
-function highlightRelated(code, on) {
-  const pre = new Set(), post = new Set();
-  (function up(cd){ for (const p of ancestorsOf(cd)) if (!pre.has(p)) { pre.add(p); up(p); } })(code);
-  (function down(cd){ for (const d of descendantsOf(cd)) if (!post.has(d.code)) { post.add(d.code); down(d.code); } })(code);
-  document.querySelectorAll(".card").forEach(el => {
-    el.classList.toggle("highlight-pre", on && pre.has(el.dataset.code));
-    el.classList.toggle("highlight-post", on && post.has(el.dataset.code));
+// o que impede a matéria de estar no semestre ("" se nada). Mesmas travas de cascade().
+function trava(c, sem) {
+  const map = byCode();
+  if (!prereqsOkAt(c, sem, map)) {
+    const g = preGroups(c).map(x => x.filter(p => map[p])).find(x => x.length && !x.some(p => map[p].done || (map[p].sem > 0 && map[p].sem < sem)));
+    return `${g.map(p => nomeCurto(map[p])).join(" ou ")} precisa vir antes`;
+  }
+  if (!ofertaOk(c, sem)) return `só é oferecida em ${periodo()} /${c.oferta}`;
+  if (c.minCred && !c.ouCred && cumCredBefore(sem) < c.minCred) return `exige ${c.minCred} créditos obrigatórios antes`;
+  return "";
+}
+// por que a matéria não pode ir para o semestre (0 = fora do quadro); "" se pode
+function motivo(code, sem) {
+  const map = byCode(), c = map[code];
+  if (!c || c.sem === sem) return "";
+  if (sem) return trava(c, sem);
+  const era = c.sem; c.sem = 0;
+  const d = descendantsOf(code).find(x => x.sem > 0 && !prereqsOkAt(x, x.sem, map));
+  c.sem = era;
+  return d ? `${nomeCurto(d)} depende dela` : "";
+}
+
+let avisoTimer = 0;
+function aviso(texto, desfaz) {
+  const a = document.getElementById("aviso");
+  a.replaceChildren(Object.assign(document.createElement("span"), { textContent: texto }));
+  if (desfaz) {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: "Desfazer" });
+    b.onclick = () => { a.hidden = true; desfaz(); };
+    a.append(b);
+  }
+  a.hidden = false;
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => { a.hidden = true; }, desfaz ? 6000 : 3500);
+}
+
+let matAberta = null;
+function abreMateria(code) {
+  const c = state.find(x => x.code === code), map = byCode();
+  if (!c) return;
+  matAberta = code;
+  const onde = (x) => x.done ? "já cursada" : x.sem > 0 ? siglaSem(x.sem) : "fora do quadro";
+  const linha = (x, falta) => `<button type="button" class="mat-linha${falta ? " falta" : ""}" data-code="${x.code}"><span>${nomeCurto(x)}</span><span class="onde">${onde(x)}</span></button>`;
+  const antes = preGroups(c).map(g => g.filter(p => map[p])).filter(g => g.length).map(g => {
+    const falta = c.sem > 0 && !g.some(p => map[p].done || (map[p].sem > 0 && map[p].sem < c.sem));
+    return g.map(p => linha(map[p], falta)).join('<span class="mat-ou">ou</span>');
   });
-}
+  if (c.minCred) antes.push(`<p class="mat-nada">${c.ouCred && antes.length ? "Ou" : "Exige"} ${c.minCred} créditos obrigatórios já cursados</p>`);
+  const diretas = descendantsOf(code), perto = new Set([code, ...diretas.map(x => x.code)]), longe = [];
+  (function desce(cd) { for (const d of descendantsOf(cd)) if (!perto.has(d.code)) { perto.add(d.code); longe.push(d); desce(d.code); } else if (diretas.includes(d) && cd === code) desce(d.code); })(code);
+  const ordem = (a, b) => (a.sem || 99) - (b.sem || 99) || a.name.localeCompare(b.name);
+  diretas.sort(ordem); longe.sort(ordem);
 
-function endTouchDrag() {
-  if (!touchDrag) return;
-  clearTimeout(touchDrag.timer);
-  if (touchDrag.ghost) touchDrag.ghost.remove();
-  if (touchDrag.card) touchDrag.card.classList.remove("dragging");
-  if (touchDrag.lastCell) touchDrag.lastCell.classList.remove("drop");
-  document.body.classList.remove("touch-dragging");
-  highlightRelated(touchDrag.code, false);
-  touchDrag = null;
-}
-
-function engageTouchDrag(x, y) {
-  const t = touchDrag;
-  t.engaged = true;
-  t.card.classList.add("dragging");
-  document.body.classList.add("touch-dragging");
-  highlightRelated(t.code, true);
-  const ghost = t.card.cloneNode(true);
-  ghost.classList.add("touch-ghost");
-  ghost.classList.remove("dragging");
-  ghost.style.width = t.card.offsetWidth + "px";
-  document.body.appendChild(ghost);
-  t.ghost = ghost;
-  moveGhost(x, y);
-}
-
-function moveGhost(x, y) {
-  if (touchDrag && touchDrag.ghost) {
-    touchDrag.ghost.style.left = x + "px";
-    touchDrag.ghost.style.top = y + "px";
+  const card = makeCard(c);                          // etiquetas e botões iguais aos do quadro
+  const meta = [...card.querySelectorAll(".ead-tag, .meta-row .pill")].map(e => e.textContent.trim()).filter(t => t && !t.startsWith("pré:"));
+  const frente = TRACKS.find(t => t.id === c.track);
+  const problema = c.sem > 0 && !c.done ? [trava(c, c.sem), ...(CHOQUE[code] || [])].filter(Boolean) : [];
+  const n = Math.max(...[...document.querySelectorAll("#board .cell")].map(e => +e.dataset.sem)), chips = [];
+  for (let k = 1; k <= n; k++) {
+    const aqui = k === c.sem, nao = !aqui && motivo(code, k);
+    chips.push(`<button type="button" class="chip${aqui ? " atual" : nao ? " nao" : ""}" data-sem="${k}"${aqui ? ' aria-current="true"' : nao ? ' aria-disabled="true"' : ""}>${siglaSem(k)}${temOferta() ? `<small>/${parDe(k)}</small>` : ""}</button>`);
   }
+  document.getElementById("mat-tit").textContent = nomeCurto(c);
+  const corpo = document.getElementById("mat-corpo");
+  corpo.innerHTML = `
+    <p class="mat-meta">${[frente && frente.name, ...meta].filter(Boolean).join(" · ")}</p>
+    ${problema.map(p => `<p class="mat-problema">${p[0].toUpperCase() + p.slice(1)}</p>`).join("")}
+    <div class="mat-acoes"></div>
+    ${c.done ? '<p class="mat-nada">Está oculta: fora do quadro e contada como já cursada.</p>' : `
+    <h3>${c.sem > 0 ? `Está no ${siglaSem(c.sem)}. Mover para` : "Está fora do quadro. Colocar no"}</h3>
+    <div class="chips">${chips.join("")}</div>
+    <p id="mat-diz" role="status"></p>
+    ${c.sem > 0 ? '<button type="button" class="mat-tirar" data-sem="0">Tirar do quadro</button>' : ""}`}
+    <div class="mat-listas">
+      <section><h3>Precisa vir antes</h3>${antes.join("") || '<p class="mat-nada">Nenhum pré-requisito</p>'}</section>
+      <section><h3>Dependem dela</h3>${diretas.map(x => linha(x)).join("") || '<p class="mat-nada">Nenhuma matéria</p>'}
+        ${longe.length ? `<details><summary>E mais ${longe.length} adiante na cadeia</summary>${longe.map(x => linha(x)).join("")}</details>` : ""}</section>
+    </div>`;
+  corpo.querySelector(".mat-acoes").append(...card.querySelectorAll(".acoes > a, .acoes > button"));
+  document.getElementById("materia").hidden = false;
+  document.getElementById("mat-tit").focus({ preventScroll: true });
+  corpo.scrollTop = 0;
+}
+const fechaMateria = () => { matAberta = null; document.getElementById("materia").hidden = true; };
+
+// faz a mudança, fecha a janela sem a página pular e oferece desfazer
+function mudaMateria(faz, texto) {
+  const era = state.map(x => [x, x.sem, x.done]), cod = matAberta, y = window.scrollY;
+  const pagina = (f) => { const t = window.scrollY; f(); window.scrollTo({ top: t, behavior: "instant" }); };
+  if (faz() === false) return;
+  fechaMateria();
+  window.scrollTo({ top: y, behavior: "instant" });
+  const junto = era.filter(([x, s]) => x.sem !== s && x.code !== cod).length;
+  aviso(texto + (junto === 1 ? ", e 1 que depende dela foi junto" : junto ? `, e ${junto} que dependem dela foram junto` : ""), () => pagina(() => {
+    for (const [x, s, d] of era) { x.sem = s; x.done = d; }
+    render();
+  }));
 }
 
-document.addEventListener("pointerdown", (e) => {
-  if (e.pointerType !== "touch") return;              // mouse usa DnD nativo
-  if (e.target.closest(".plano-link")) return;        // tocar em "Plano" abre o link, não arrasta
-  if (e.target.closest(".done-btn, .hor-btn, .rep-btn")) return;  // tocar em "Ocultar", "Horários" ou "Reprovação" alterna, não arrasta
-  const card = e.target.closest(".card");
-  if (!card) return;
-  const code = card.dataset.code;
-  touchDrag = { code, card, ghost: null, engaged: false, x0: e.clientX, y0: e.clientY, timer: 0, lastCell: null };
-  touchDrag.timer = setTimeout(() => {
-    if (touchDrag && !touchDrag.engaged) engageTouchDrag(e.clientX, e.clientY);
-  }, HOLD_MS);
-});
-
-document.addEventListener("pointermove", (e) => {
-  if (!touchDrag) return;
-  if (!touchDrag.engaged) {
-    // moveu demais antes do long-press → é rolagem, cancela
-    if (Math.hypot(e.clientX - touchDrag.x0, e.clientY - touchDrag.y0) > MOVE_TOL) endTouchDrag();
-    return;
-  }
-  e.preventDefault();
-  moveGhost(e.clientX, e.clientY);
-  const el = document.elementFromPoint(e.clientX, e.clientY);
-  const cell = el && el.closest(".cell");
-  if (cell !== touchDrag.lastCell) {
-    if (touchDrag.lastCell) touchDrag.lastCell.classList.remove("drop");
-    if (cell) cell.classList.add("drop");
-    touchDrag.lastCell = cell;
-  }
-}, { passive: false });
-
-document.addEventListener("pointerup", (e) => {
-  if (!touchDrag) return;
-  if (touchDrag.engaged) {
-    const code = touchDrag.code;
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    const cell = el && el.closest(".cell");
-    if (cell) {
-      applyMove(code, Number(cell.dataset.sem), cell);
-    } else if (el && el.closest(".pool, .pool-section, .folder")) {
-      const course = state.find(c => c.code === code);
-      if (cascade(code, 0) !== false) {
-        if (course) folderOpen[poolKeyOf(course)] = true;
-        render();
-      }
+document.getElementById("materia").addEventListener("click", (e) => {
+  if (e.target.id === "materia") { fechaMateria(); return; }
+  const b = e.target.closest("button"), code = matAberta, c = state.find(x => x.code === code);
+  if (!b || !c) return;
+  if (b.id === "mat-fechar") fechaMateria();
+  else if (b.dataset.code) abreMateria(b.dataset.code);
+  else if (b.matches(".sum-btn")) abreSumula(code);
+  else if (b.matches(".rep-btn")) abreReprova(code);
+  else if (b.matches(".hor-btn")) abreHorarios(code);
+  else if (b.matches(".done-btn")) mudaMateria(() => toggleDone(code), nomeCurto(c) + (c.done ? " voltou para as eletivas fora do quadro" : " foi ocultada e conta como já cursada"));
+  else if (b.dataset.sem) {
+    const sem = +b.dataset.sem, m = motivo(code, sem);
+    if (sem === c.sem) return;
+    if (m) {
+      document.getElementById("mat-diz").textContent = (sem ? `Não dá para mover para o ${siglaSem(sem)}: ` : "Não dá para tirar: ") + m + ".";
+      return;
     }
+    mudaMateria(() => {
+      if (sem) return applyMove(code, sem);
+      cascade(code, 0);
+      folderOpen[poolKeyOf(c)] = true;
+      render();
+    }, nomeCurto(c) + (sem ? ` foi para o ${siglaSem(sem)}` : " saiu do quadro"));
   }
-  endTouchDrag();
 });
-document.addEventListener("pointercancel", endTouchDrag);
+window.addEventListener("keydown", (e) => {          // antes dos outros Esc; com Horários ou Reprovação por cima, fecha só a de cima
+  if (e.key !== "Escape" || !matAberta || !document.getElementById("horarios").hidden || !document.getElementById("reprova").hidden) return;
+  e.stopImmediatePropagation();
+  fechaMateria();
+}, true);
+// com o dedo não há arrastar nem menu do mouse: o navegador não pode segurar a matéria no meio da rolagem
+document.addEventListener("pointerdown", (e) => {
+  const dedo = e.pointerType !== "mouse", card = e.target.closest && e.target.closest(".card");
+  document.documentElement.classList.toggle("dedo", dedo);
+  const c = card && state.find(x => x.code === card.dataset.code);
+  if (c) card.draggable = !dedo && !c.done;
+}, true);
 
 // ---- tela inicial: 4 áreas -> currículos da área ------------------------------------
 // ---- favoritos e curso de abertura ------------------------------------------------
