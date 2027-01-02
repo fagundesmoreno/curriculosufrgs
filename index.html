@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Planejador de Currículos — André Fagundes Moreno</title>
-<meta name="description" content="Planejador de currículos da UFRGS: arraste as matérias entre os semestres e monte o seu plano. Por André Fagundes Moreno.">
+<title>Planejador de Currículos UFRGS</title>
+<meta name="description" content="Site para quem já reprovou, mudou de curso ou quer adiantar e atrasar cadeiras. Arraste matérias entre semestres. Pré-requisitos, horários das turmas e taxa de reprovação. Inclui 168 currículos da UFRGS.">
+<link rel="canonical" href="https://fagundesmoreno.github.io/curriculosufrgs/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Planejador de Currículos UFRGS">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Planejador de Currículos UFRGS">
+<meta property="og:description" content="Site para quem já reprovou, mudou de curso ou quer adiantar e atrasar cadeiras. Arraste matérias entre semestres. Pré-requisitos, horários das turmas e taxa de reprovação. Inclui 168 currículos da UFRGS.">
+<meta property="og:url" content="https://fagundesmoreno.github.io/curriculosufrgs/">
+<meta property="og:image" content="https://fagundesmoreno.github.io/curriculosufrgs/img/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Quadro do curso de Matemática no planejador, com as matérias por semestre">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fagundesmoreno.github.io/curriculosufrgs/img/capa.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Planejador de Currículos UFRGS", "url": "https://fagundesmoreno.github.io/curriculosufrgs/", "image": "https://fagundesmoreno.github.io/curriculosufrgs/img/capa.jpg", "description": "Site para quem já reprovou, mudou de curso ou quer adiantar e atrasar cadeiras. Arraste matérias entre semestres. Pré-requisitos, horários das turmas e taxa de reprovação. Inclui 168 currículos da UFRGS.", "applicationCategory": "EducationalApplication", "operatingSystem": "Navegador", "inLanguage": "pt-BR", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "André Fagundes Moreno", "url": "https://fagundesmoreno.github.io/"}}</script>
 <script>
   const TEMA_KEY = "ufrgs-cursos-tema", APARELHO = window.matchMedia("(prefers-color-scheme: dark)");
   function lerTema() { try { return localStorage.getItem(TEMA_KEY); } catch (e) { return null; } }
@@ -2520,7 +2534,7 @@ function mostraArea(i, foco) {
 }
 function abreInicio() {
   document.getElementById("inicio").hidden = false;
-  document.title = "Planejador de Currículos — André Fagundes Moreno";
+  document.title = "Planejador de Currículos UFRGS";
   mostraAreas(CURSO ? CURSO.id : null);
   if (lerFav().fav.length) mostraFav();
 }
